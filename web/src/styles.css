@@ -575,6 +575,24 @@ a:hover {
 }
 
 /* Page transitions (App.vue): a short fade through, the next page rises into place */
+/* Lists that change (filters, reorder, delete): rows glide to their new place, a removed one fades
+   (TransitionGroup name="list"; the list itself is position: relative) */
+.list-move {
+  transition: transform 0.38s var(--ease);
+}
+.list-leave-active {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.list-leave-to {
+  opacity: 0;
+}
+.list-wrap {
+  position: relative;
+}
+
 .page-enter-active {
   transition:
     opacity 0.2s var(--ease-decel),

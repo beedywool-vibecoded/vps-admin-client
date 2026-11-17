@@ -143,7 +143,7 @@ onBeforeUnmount(() => closeStream?.())
 
     <div v-else class="cols">
       <div class="list">
-        <section v-for="(s, i) in scripts" :key="s.name" class="card script">
+        <section v-for="(s, i) in scripts" :key="s.name" class="card script rise-in">
           <div class="head">
             <M3Shape :kind="SHAPES[i % SHAPES.length]!" :fill="i % 2 ? 'var(--secc)' : 'var(--pc)'" />
             <div class="grow">
@@ -187,7 +187,7 @@ onBeforeUnmount(() => closeStream?.())
         <section class="card">
           <div class="card-head"><h2>History</h2></div>
           <p v-if="!recent.length" class="muted small">Nothing has run yet.</p>
-          <button v-for="r in recent" :key="r.id" type="button" class="hist st" @click="showRun(r)">
+          <button v-for="r in recent" :key="r.id" type="button" class="hist st rise-in" @click="showRun(r)">
             <StatusDot :tone="runTone(r)" :label="r.finished == null ? 'running' : `exit ${r.exitCode ?? '?'}`" />
             <span class="grow ellipsis"><strong>{{ titleOf(r.script) }}</strong>{{ r.args ? `\u00a0${r.args}` : '' }}</span>
             <span class="muted small">{{ r.device || 'assistant' }} · {{ ago(r.started) }}</span>

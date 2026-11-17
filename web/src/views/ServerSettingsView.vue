@@ -493,7 +493,7 @@ onMounted(async () => {
           <h3>{{ p.owner || 'Not named yet' }}</h3>
           <span class="muted small">{{ p.list.length }} device{{ p.list.length === 1 ? '' : 's' }}</span>
         </div>
-        <div v-for="d in p.list" :key="d.id" class="row dev">
+        <div v-for="d in p.list" :key="d.id" class="row dev rise-in">
           <span class="dev-icon"><Icon :name="d.kind === 'app' ? 'phone' : 'globe'" :size="20" /></span>
           <div class="grow">
             <div class="name">
@@ -524,7 +524,7 @@ onMounted(async () => {
     <CollapsibleCard id="srv-activity" folded icon="history" title="Activity" :summary="audit.length ? `${audit.length} events` : 'Nothing yet'">
       <p class="muted small lead">Every sign-in and action, kept for a year</p>
       <div class="audit-list" :class="{ open: auditOpen }">
-      <div v-for="e in shownAudit" :key="e.id" class="row audit">
+      <div v-for="e in shownAudit" :key="e.id" class="row audit rise-in">
         <span class="mark" :class="e.ok ? 'ok' : 'fail'" :aria-label="e.ok ? 'Succeeded' : 'Failed'">{{ e.ok ? '✓' : '!' }}</span>
         <div class="grow">
           <div>{{ describe(e) }}<template v-if="e.target"> · <code>{{ e.target }}</code></template></div>

@@ -126,7 +126,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <RouterLink to="/apps/new" class="btn btn-tonal st">New app</RouterLink>
     </section>
 
-    <RouterLink v-for="(a, i) in apps" :key="a.id" :to="`/apps/${a.id}`" class="card app st">
+    <RouterLink v-for="(a, i) in apps" :key="a.id" :to="`/apps/${a.id}`" class="card app st rise-in">
       <M3Shape :kind="SHAPES[i % SHAPES.length]!" :size="48" :fill="i % 2 ? 'var(--secc)' : 'var(--pc)'" />
       <div class="grow">
         <div class="name">

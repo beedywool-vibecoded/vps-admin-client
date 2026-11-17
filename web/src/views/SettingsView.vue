@@ -122,7 +122,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
         <section class="card">
           <div class="card-head"><Icon name="server" /><h2>Servers</h2><RouterLink to="/add" class="btn btn-tonal st"><Icon name="plus" :size="18" /> Add a server</RouterLink></div>
           <p class="muted small note">Kept on this phone only, each with its own device token. Turn the app lock on below to keep them behind a PIN.</p>
-          <div v-for="(s, i) in servers.list" :key="s.id" class="setting srv">
+          <div v-for="(s, i) in servers.list" :key="s.id" class="setting srv rise-in">
             <span class="dot" :class="{ on: s.id === current?.id }" aria-hidden="true" />
             <div class="grow">
               <div class="ellipsis">{{ s.name }}</div>

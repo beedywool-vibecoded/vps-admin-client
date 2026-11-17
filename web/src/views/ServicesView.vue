@@ -107,7 +107,8 @@ onMounted(load)
     <section class="card list">
       <SkeletonBlock v-if="loading" kind="rows" :count="6" />
       <p v-else-if="!shown.length" class="muted empty">No service matches.</p>
-      <div v-for="s in shown" :key="s.name" class="row">
+      <TransitionGroup name="list" tag="div" class="list-wrap">
+      <div v-for="s in shown" :key="s.name" class="row rise-in">
         <StatusDot :tone="tone(s)" :label="s.active" />
         <div class="grow">
           <div class="name ellipsis">{{ s.name }}</div>
@@ -122,6 +123,7 @@ onMounted(load)
         </button>
         <M3Menu :items="menuFor(s)" :label="`More actions for ${s.name}`" />
       </div>
+      </TransitionGroup>
     </section>
 
     <LogViewer
@@ -154,7 +156,7 @@ onMounted(load)
   min-height: 72px;
   padding: 10px 0;
 }
-.row + .row {
+.list-wrap > .row + .row {
   border-top: 1px solid var(--sch);
 }
 .row .grow {

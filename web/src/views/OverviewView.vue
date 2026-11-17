@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import M3Grow from '@/components/M3Grow.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import M3Shape from '@/components/M3Shape.vue'
 import Icon from '@/components/Icon.vue'
@@ -142,11 +143,13 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <template>
   <div class="page">
+    <M3Grow>
     <div v-if="alert" class="banner" role="status">
       <Icon name="alert" :size="24" />
       <span class="btext">{{ alert.text }}</span>
       <RouterLink :to="alert.to" class="btn st banner-btn">View</RouterLink>
     </div>
+    </M3Grow>
 
     <!-- The widget bar shows these while it is open -->
     <section v-if="!barShown" class="metrics" aria-label="Resources">
@@ -276,7 +279,7 @@ onBeforeUnmount(() => clearInterval(timer))
       </div>
     </section>
 
-    <section v-for="(g, gi) in groups" :key="g.name" class="card group" :class="{ open: openGroups.has(g.name) }" :aria-label="groupTitle(g.name)">
+    <section v-for="(g, gi) in groups" :key="g.name" class="card group rise-in" :class="{ open: openGroups.has(g.name) }" :aria-label="groupTitle(g.name)">
       <button type="button" class="ghead st" :aria-expanded="openGroups.has(g.name)" :aria-controls="`ov-grp-${gi}`" @click="toggleGroup(g.name)">
         <GroupBadge :project="g.name" :index="gi" />
         <span class="gtitle">

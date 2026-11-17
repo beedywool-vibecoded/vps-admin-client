@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RollingText from './RollingText.vue'
 import M3Shape from './M3Shape.vue'
 import WaveProgress from './WaveProgress.vue'
 import type { ShapeKind } from '@/lib/shapes'
@@ -11,7 +12,7 @@ defineProps<{ label: string; value: string; percent?: number; sub: string; shape
   <div class="metric" :class="{ compact }">
     <M3Shape :kind="shape" :size="compact ? 96 : 120" :fill="tint" class="deco" />
     <span class="label">{{ label }}</span>
-    <span class="value">{{ value }}</span>
+    <span class="value"><RollingText :text="value" /></span>
     <div v-if="percent !== undefined" class="track" role="meter" :aria-label="label" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(percent)">
       <WaveProgress :percent="percent" />
     </div>

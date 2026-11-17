@@ -385,7 +385,8 @@ onBeforeUnmount(() => {
           <p class="muted small">Ask about this server: logs, a failing container, a disk filling up.</p>
           <RouterLink to="/assistant?new=1" class="btn btn-filled st"><Icon name="plus" :size="18" /> New conversation</RouterLink>
         </div>
-        <div v-for="c in conversations" :key="c.id" class="conv" :class="{ sel: c.id === conv?.id }">
+        <TransitionGroup name="list" tag="div" class="list-wrap convs">
+        <div v-for="c in conversations" :key="c.id" class="conv rise-in" :class="{ sel: c.id === conv?.id }">
           <RouterLink :to="`/assistant/${c.id}`" class="conv-link">
             <span class="ellipsis">{{ c.title }}</span>
             <span class="conv-sub small muted">
@@ -395,6 +396,7 @@ onBeforeUnmount(() => {
           </RouterLink>
           <button class="icon-btn st" type="button" :aria-label="`Delete ${c.title}`" v-tip="'Delete'" @click="remove(c)"><Icon name="trash" :size="18" /></button>
         </div>
+        </TransitionGroup>
       </nav>
 
       <section class="panel settings" aria-label="Assistant settings">
@@ -916,6 +918,11 @@ onBeforeUnmount(() => {
 .conv.sel {
   background: var(--sch);
 }
+.convs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .conv-sub {
   display: flex;
   align-items: center;
@@ -1288,6 +1295,9 @@ onBeforeUnmount(() => {
     padding: 6px;
     border-radius: 24px;
     background: var(--sc);
+  }
+  .convs {
+    gap: 0;
   }
   .conv + .conv {
     border-top: 1px solid var(--sch);

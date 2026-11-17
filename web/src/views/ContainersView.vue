@@ -205,7 +205,7 @@ onBeforeUnmount(() => clearInterval(timer))
     </section>
     <p v-else-if="!groups.length" class="muted">No container.</p>
 
-    <section v-for="([name, items], gi) in groups" :key="name" class="card group" :class="{ open: isOpen(name) }">
+    <section v-for="([name, items], gi) in groups" :key="name" class="card group rise-in" :class="{ open: isOpen(name) }">
       <button type="button" class="ghead st" :aria-expanded="isOpen(name)" :aria-controls="`grp-${gi}`" @click="toggle(name)">
         <GroupBadge :project="name" :index="gi" />
         <span class="gtitle">
@@ -230,7 +230,7 @@ onBeforeUnmount(() => clearInterval(timer))
           <button type="button" class="btn btn-tonal st" @click="iconFor = name"><Icon name="palette" :size="18" /> Icon</button>
         </template>
       </div>
-      <div v-for="c in items" :key="c.id" class="row">
+      <div v-for="c in items" :key="c.id" class="row rise-in">
         <StatusDot :tone="tone(c)" :label="c.health ?? c.state" />
         <div class="grow">
           <div class="name ellipsis">{{ c.name }}<span v-if="c.exposed" class="chip chip-outline pub" v-tip="'Docker bypasses ufw for ports published on every interface'">public</span></div>

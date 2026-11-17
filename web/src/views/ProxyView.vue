@@ -193,10 +193,11 @@ onMounted(async () => {
 
       <section class="card list">
         <p v-if="!shown.length" class="muted empty">{{ sites.length ? 'No domain matches.' : 'The proxy serves no site yet.' }}</p>
+        <TransitionGroup name="list" tag="div" class="list-wrap">
         <div
           v-for="(s, i) in shown"
           :key="key(s)"
-          class="site"
+          class="site rise-in"
           :class="{ paused: s.paused, over: dragTo === i && dragFrom !== null && dragFrom !== i }"
           :draggable="canDrag && !phone"
           @dragstart="dragStart(i)"
@@ -238,6 +239,7 @@ onMounted(async () => {
           </div>
           <M3Menu :items="menuFor(s, i)" :label="`Actions for ${s.domains[0] ?? s.file}`" />
         </div>
+        </TransitionGroup>
       </section>
 
       <section v-if="rep.unreadable.length" class="card">
@@ -280,7 +282,7 @@ onMounted(async () => {
   border-radius: 14px;
   transition: background 0.2s var(--ease);
 }
-.site + .site {
+.list-wrap > .site + .site {
   border-top: 1px solid var(--sch);
 }
 .site .grow {

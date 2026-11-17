@@ -75,7 +75,7 @@ onMounted(() => load())
         <M3Shape :kind="g.shape" :size="28" :fill="g.tint" />
         <h2>{{ g.title }}</h2>
       </div>
-      <div v-for="c in byGroup(g.id)" :key="c.id" class="check">
+      <div v-for="c in byGroup(g.id)" :key="c.id" class="check rise-in">
         <span class="mark" :class="c.status" :aria-label="LABEL[c.status]">{{ c.status === 'ok' ? '✓' : c.status === 'unknown' ? '?' : '!' }}</span>
         <div class="grow">
           <div class="title">{{ c.title }}</div>

@@ -8,6 +8,8 @@ import M3Switch from '@/components/M3Switch.vue'
 import StatusDot from '@/components/StatusDot.vue'
 import EnvEditor from '@/components/EnvEditor.vue'
 import EnvTarget from '@/components/EnvTarget.vue'
+import AppTabs, { type AppTab } from '@/components/AppTabs.vue'
+import M3Grow from '@/components/M3Grow.vue'
 import M3Select from '@/components/M3Select.vue'
 import M3Checkbox from '@/components/M3Checkbox.vue'
 import BuildCommands from '@/components/BuildCommands.vue'
@@ -30,7 +32,12 @@ const env = ref<EnvVar[]>([])
 const envFile = ref(false)
 const envPath = ref('')
 const domains = ref(false)
-const tab = ref<'deployments' | 'env' | 'settings'>('deployments')
+const tab = ref<string>('deployments')
+const TABS: AppTab[] = [
+  { id: 'deployments', label: 'Deployments', icon: 'history' },
+  { id: 'env', label: 'Environment', icon: 'key' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+]
 const busy = ref(false)
 
 const selected = ref<number | null>(null)
@@ -304,6 +311,7 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
+    <M3Grow>
     <div v-if="checkResult" class="upd card" :class="{ fresh: !checkResult.upToDate }">
       <Icon :name="checkResult.upToDate ? 'check' : 'updates'" :size="20" />
       <div class="grow small">
@@ -316,13 +324,11 @@ onBeforeUnmount(() => {
       <button v-if="!checkResult.upToDate" class="btn btn-filled st" type="button" :disabled="busy || running" @click="redeploy(); checkResult = null">Update now</button>
       <button class="icon-btn st" type="button" aria-label="Dismiss" @click="checkResult = null"><Icon name="close" small /></button>
     </div>
+    </M3Grow>
 
-    <div class="tabs" role="tablist" aria-label="App sections">
-      <button v-for="t in (['deployments', 'env', 'settings'] as const)" :key="t" role="tab" type="button" class="st" :class="{ on: tab === t }" :aria-selected="tab === t" @click="tab = t">
-        {{ t === 'deployments' ? 'Deployments' : t === 'env' ? 'Environment' : 'Settings' }}
-      </button>
-    </div>
+    <AppTabs v-model="tab" :tabs="TABS" label="App sections" />
 
+    <Transition name="page" mode="out-in">
     <div v-if="tab === 'deployments'" class="deps">
       <section class="card list">
         <div class="card-head">
@@ -330,7 +336,7 @@ onBeforeUnmount(() => {
           <span v-if="app.autoDeploy" class="chip">Auto-deploy on push</span>
         </div>
         <p v-if="!deployments.length" class="muted">No deployment yet.</p>
-        <div v-for="d in visibleDeps" :key="d.id" class="dep st" :class="{ sel: d.id === selected }">
+        <div v-for="d in visibleDeps" :key="d.id" class="dep st rise-in" :class="{ sel: d.id === selected }">
           <button type="button" class="dep-main" :aria-pressed="d.id === selected" @click="select(d.id)">
             <span class="status" :class="d.status"><StatusDot :tone="depTone(d)" :label="d.status" /> {{ STATUS_LABEL[d.status] }}</span>
             <code>{{ d.sha.slice(0, 7) || '…' }}</code>
@@ -355,7 +361,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <section v-else-if="tab === 'env'" class="card stack">
+    <section v-else-if="tab === 'env'" class="card vstack">
       <div class="card-head">
         <h2>Environment variables</h2>
         <span class="muted small">Encrypted on the server · secrets are never sent back to the panel</span>
@@ -367,8 +373,8 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <template v-else>
-      <section class="card stack">
+    <div v-else class="tab-settings">
+      <section class="card vstack">
         <div class="card-head"><h2>Settings</h2></div>
         <div class="source-row">
           <Icon name="github" :size="20" />
@@ -407,18 +413,19 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section v-if="app.dir" class="card danger stack">
+      <section v-if="app.dir" class="card danger vstack">
         <h2>Unlink from GitHub</h2>
         <p class="muted small">Pushes stop updating <code>{{ app.dir }}</code>. Nothing is deleted: the folder and its containers keep running.</p>
         <button class="btn btn-outlined st" type="button" :disabled="busy || running" @click="remove">Unlink {{ app.id }}</button>
       </section>
-      <section v-else class="card danger stack">
+      <section v-else class="card danger vstack">
         <h2>Delete app</h2>
         <p class="muted small">Stops and removes the containers, images, the proxy site and the source folder. Named volumes are kept unless you tick the box.</p>
         <M3Checkbox v-model="deleteVolumes" class="check" label="Also delete its data volumes" />
         <button class="btn btn-danger st" type="button" :disabled="busy || running" @click="remove">Delete {{ app.id }}</button>
       </section>
-    </template>
+    </div>
+    </Transition>
 
     <ChangeSourceDialog v-model="sourceOpen" :repo="app.repo" :branch="app.branch" :external="external" @change="changeSource" />
   </div>
@@ -501,25 +508,6 @@ onBeforeUnmount(() => {
 }
 .meta a {
   text-decoration: none;
-}
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--outline-v);
-}
-.tabs button {
-  height: 48px;
-  padding: 0 18px;
-  border: none;
-  background: transparent;
-  color: var(--on-sv);
-  font-size: 15px;
-  font-weight: 500;
-  border-radius: 12px 12px 0 0;
-}
-.tabs button.on {
-  color: var(--primary);
-  box-shadow: inset 0 -3px 0 var(--primary);
 }
 .deps {
   display: flex;
@@ -629,7 +617,7 @@ onBeforeUnmount(() => {
   background: var(--ec);
   color: var(--on-ec);
 }
-.stack {
+.vstack {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -652,6 +640,11 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+}
+.tab-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .setting {
   display: flex;
