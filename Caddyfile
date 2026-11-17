@@ -13,6 +13,9 @@
 	@framed expression `{env.LAUNCHER_ORIGIN} != ""`
 	header @direct Permissions-Policy "camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
 	header @framed Permissions-Policy "camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self \"{env.LAUNCHER_ORIGIN}\"), publickey-credentials-create=(self \"{env.LAUNCHER_ORIGIN}\")"
+	# The Launcher reads the name and icons from another origin when the app is added
+	@manifest path /manifest.webmanifest /icons/*
+	header @manifest Access-Control-Allow-Origin *
 	@noCache path / /index.html /sw.js /manifest.webmanifest
 	header @noCache Cache-Control "no-cache"
 	@hashed path /assets/*
