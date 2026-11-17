@@ -17,8 +17,9 @@ tokens and the settings live on the phone (localStorage), and the container only
 - `lib/stream.ts`: server-sent events over `fetch` (EventSource can't send a token), reconnect
   after 3 s, stop on 401/403/404.
 - Images from the server (background) are fetched with the token and shown as blob URLs.
-- The agent must list this client's origin in `client_origins` (`install.sh --client ORIGIN`),
-  or the browser blocks every request (CORS). The agent never allows credentials.
+- The agent (0.6+) answers cross-origin requests only when they carry a device token, plus
+  pairing (CORS from any origin, never credentials). So every request needs the token, even
+  `/api/health`: a request without it is blocked by the browser.
 - The views and most components are the panel's (`vps-admin/web/src`). When the panel changes,
   port the change here, then swap `fetch('/api/…')` for `request()` / `serverTarget()`.
 
@@ -57,6 +58,6 @@ cd web && npm run build && npm test       # vue-tsc + build, then node:test
 docker compose up -d --build              # Caddy on BIND:PORT (.env)
 ```
 
-To try it against a real agent: build `vps-admin`, run it with a config whose `client_origins`
-holds `http://localhost:5173`, then `vps-admin pair -config dev.json` and pair at
+To try it against a real agent: build `vps-admin`, run it with a dev config, then
+`vps-admin pair -config dev.json` and pair at
 `http://localhost:7171` (any address with a port works).

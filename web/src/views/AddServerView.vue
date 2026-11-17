@@ -13,7 +13,6 @@ import { toast } from '@/lib/ui'
 import { APP } from '@/app'
 
 const router = useRouter()
-const origin = location.origin
 const first = computed(() => servers.list.length === 0)
 
 const OWNER = `${APP.id}.owner`
@@ -80,8 +79,7 @@ async function pair() {
       <h1 v-if="first">{{ APP.brand }}</h1>
       <h2 v-else>Add a server</h2>
       <p class="muted">
-        On the server, run <code>sudo vps-admin pair</code> and type the code it shows. The server must allow this client:
-        <code>--client {{ origin }}</code> in its installer.
+        On the server, run <code>sudo vps-admin pair</code> and type the code it shows.
       </p>
 
       <form class="form" @submit.prevent="pair">

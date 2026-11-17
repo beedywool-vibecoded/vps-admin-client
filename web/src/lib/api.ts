@@ -1,6 +1,6 @@
 // Typed client for the agent API of the current server (lib/servers.ts). Types mirror the Go JSON
 // in vps-admin's internal/. Every request goes to that server's origin with its device token:
-// the agent allows this client's origin (client_origins) and never uses a cookie here.
+// the agent answers other origins only with a device token, and never uses a cookie here.
 import { current, type Server } from './servers'
 import { openStream } from './stream'
 import { reactive } from 'vue'
@@ -475,7 +475,7 @@ export function serverTarget(path: string, server: Server | null = current.value
 }
 
 function unreachable(server: Server): ApiError {
-  return new ApiError(0, 'unreachable', navigator.onLine ? `${server.name} did not answer. Check that it's running and that it allows this client (vps-admin install --client).` : 'You are offline.')
+  return new ApiError(0, 'unreachable', navigator.onLine ? `${server.name} did not answer. Check that it's running and up to date (VPS Admin 0.6 or later).` : 'You are offline.')
 }
 
 export async function request<T>(method: string, path: string, body?: unknown, server: Server | null = current.value): Promise<T> {
@@ -777,7 +777,7 @@ export async function pairServer(url: string, code: string, name: string, owner:
       credentials: 'omit',
     })
   } catch {
-    throw new ApiError(0, 'unreachable', navigator.onLine ? `${new URL(url).host} did not answer. Check the address, and that the server allows this client: rerun its installer with --client ${location.origin}.` : 'You are offline.')
+    throw new ApiError(0, 'unreachable', navigator.onLine ? `${new URL(url).host} did not answer. Check the address, and that the server runs VPS Admin 0.6 or later.` : 'You are offline.')
   }
   const data = (await res.json().catch(() => ({}))) as { token?: string; error?: string; message?: string }
   if (res.ok && data.token) return data.token

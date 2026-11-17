@@ -22,7 +22,8 @@ async function reboot() {
   await new Promise((r) => setTimeout(r, 15000))
   for (let i = 0; i < 90; i++) {
     try {
-      const res = await fetch(serverTarget('/api/health')!.url, { cache: 'no-store' })
+      const t = serverTarget('/api/health')!
+      const res = await fetch(t.url, { headers: t.headers, cache: 'no-store' })
       if (res.ok) {
         toast('The server is back online')
         state.value = 'ask'

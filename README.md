@@ -139,18 +139,10 @@ cp .env.example .env            # BIND, PORT, LAUNCHER_ORIGIN
 docker compose up -d --build    # puis un reverse proxy HTTPS vers BIND:PORT
 ```
 
-**2. Autoriser le client sur chaque serveur.** Le navigateur bloque les requêtes vers un autre domaine
-tant que le serveur ne l'autorise pas (CORS). Relance l'installeur de VPS Admin (à partir de la prochaine release) avec l'adresse du client ; tes autres réglages sont gardés :
+Rien à faire sur les serveurs, comme avec l'ancienne app Android : il leur faut seulement VPS Admin 0.6 ou plus
+récent (la mise à jour automatique s'en charge).
 
-```sh
-curl -fsSL https://github.com/beedywool/vps-admin/releases/latest/download/install.sh \
-  | sudo bash -s -- --client https://vps-admin.mignon.casa
-```
-
-Ou ajoute `"client_origins": ["https://vps-admin.mignon.casa"]` dans `/etc/vps-admin/config.json`, puis
-redémarre le service. `--client none` retire l'autorisation.
-
-**3. Appairer.** Sur le serveur, `sudo vps-admin pair` affiche un code valable 10 minutes. Dans le client,
+**2. Appairer.** Sur le serveur, `sudo vps-admin pair` affiche un code valable 10 minutes. Dans le client,
 **Ajouter un serveur** : l'adresse du panel, le code, ton nom et celui de l'appareil. Installe ensuite le client
 sur l'écran d'accueil depuis le navigateur.
 
@@ -162,8 +154,8 @@ sur l'écran d'accueil depuis le navigateur.
 
 - **Rien ne passe par l'hébergeur du client** : il ne sert que des fichiers. Chaque requête part du téléphone vers
   son serveur, avec le **jeton d'appareil** de ce serveur (`Authorization: Bearer`), jamais de cookie.
-- Le serveur n'accepte que les origines listées dans `client_origins`, sans `Access-Control-Allow-Credentials` :
-  une page tierce ne peut pas utiliser une session du panel.
+- Le serveur n'accepte les requêtes d'une autre origine qu'avec un jeton d'appareil (et l'appairage), sans
+  `Access-Control-Allow-Credentials` : une page tierce ne peut ni utiliser une session du panel ni lire quoi que ce soit sans jeton.
 - Chaque appareil apparaît dans les réglages du serveur, avec son propriétaire ; le révoquer coupe l'accès tout de suite.
 - **Verrou de l'application** : code PIN ou biométrie. Un code oublié **efface tous les serveurs** et leurs copies
   hors ligne du téléphone.
@@ -183,7 +175,7 @@ sur l'écran d'accueil depuis le navigateur.
 | Données | `localStorage` (serveurs, jetons, réglages), service worker (copies hors ligne par serveur) |
 | Temps réel | Server-sent events lus avec `fetch` (pour envoyer le jeton) |
 | Hébergement | Caddy dans Docker, fichiers statiques |
-| Serveurs | [VPS Admin](https://github.com/beedywool-vibecoded/vps-admin) avec `client_origins` |
+| Serveurs | [VPS Admin](https://github.com/beedywool-vibecoded/vps-admin) 0.6 ou plus récent |
 
 <br>
 
@@ -196,8 +188,7 @@ cd web && npm install && npm run dev      # Vite sur :5173
 cd web && npm run build && npm test       # types, build, tests
 ```
 
-Pour tester contre un vrai serveur, lance l'agent VPS Admin en local avec
-`"client_origins": ["http://localhost:5173"]` dans sa config, puis `vps-admin pair -config dev.json`
+Pour tester contre un vrai serveur, lance l'agent VPS Admin en local, puis `vps-admin pair -config dev.json`
 et appaire `http://localhost:7171`.
 
 <details>

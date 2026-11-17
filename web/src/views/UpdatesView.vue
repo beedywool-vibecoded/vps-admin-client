@@ -78,7 +78,8 @@ async function install() {
     for (let i = 0; i < 60; i++) {
       await new Promise((r) => setTimeout(r, 2000))
       try {
-        const h = await fetch(serverTarget('/api/health')!.url, { cache: 'no-store' }).then((r) => r.json())
+        const t = serverTarget('/api/health')!
+        const h = await fetch(t.url, { headers: t.headers, cache: 'no-store' }).then((r) => r.json())
         if (h.version === tag) {
           toast(`Updated to ${tag}`)
           st.value = await api.update()
