@@ -388,9 +388,12 @@ onBeforeUnmount(() => {
         <div v-for="c in conversations" :key="c.id" class="conv" :class="{ sel: c.id === conv?.id }">
           <RouterLink :to="`/assistant/${c.id}`" class="conv-link">
             <span class="ellipsis">{{ c.title }}</span>
-            <span class="small muted">{{ c.state === 'awaiting' ? 'waiting for you' : ago(c.updatedAt) }}</span>
+            <span class="conv-sub small muted">
+              <span v-if="c.state === 'awaiting'" class="chip tone tone-warn">Waiting for you</span>
+              {{ ago(c.updatedAt) }}
+            </span>
           </RouterLink>
-          <button class="icon-btn st" type="button" :aria-label="`Delete ${c.title}`" @click="remove(c)"><Icon name="trash" :size="18" /></button>
+          <button class="icon-btn st" type="button" :aria-label="`Delete ${c.title}`" v-tip="'Delete'" @click="remove(c)"><Icon name="trash" :size="18" /></button>
         </div>
       </nav>
 
@@ -546,9 +549,9 @@ onBeforeUnmount(() => {
               <section v-if="t.status === 'pending'" class="approve" :aria-label="`Approval needed: ${t.summary}`">
                 <div class="ap-head">
                   <Icon name="security" :size="22" />
-                  <h3 class="grow">{{ label }} wants to run an action</h3>
-                  <span class="small muted">needs your approval</span>
+                  <h3>Approve this action?</h3>
                 </div>
+                <span class="small muted">{{ label }} waits for you before running it.</span>
                 <code class="cmd">{{ t.summary }}</code>
                 <span v-if="JSON.parse(t.input || '{}').purpose" class="small muted">{{ JSON.parse(t.input).purpose }}</span>
                 <div class="ap-actions">
@@ -913,6 +916,11 @@ onBeforeUnmount(() => {
 .conv.sel {
   background: var(--sch);
 }
+.conv-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .conv-link {
   flex: 1;
   min-width: 0;
@@ -987,9 +995,12 @@ onBeforeUnmount(() => {
   gap: 8px;
   margin-top: 8px;
 }
-/* M3 suggestion chips: the shared chip, as a button */
+/* M3 suggestion chips: the shared chip, as a button; a long one wraps instead of overflowing */
 .suggestion {
-  height: 32px;
+  min-height: 32px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -1269,6 +1280,18 @@ onBeforeUnmount(() => {
   .none {
     border-radius: 24px;
     background: var(--sc);
+  }
+  /* The conversations as one card list, like the other pages */
+  .conv-list:has(.conv) {
+    gap: 0;
+    margin: 0;
+    padding: 6px;
+    border-radius: 24px;
+    background: var(--sc);
+  }
+  .conv + .conv {
+    border-top: 1px solid var(--sch);
+    border-radius: 0;
   }
   .chat-head {
     gap: 8px;
