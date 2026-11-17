@@ -28,6 +28,7 @@ const SYMBOL = {
   logout: 'logout',
   drag: 'drag_indicator',
   pause: 'pause',
+  sync: 'sync',
   tune: 'tune',
   random: 'shuffle',
   // Disclosure

@@ -24,6 +24,15 @@ export function appTone(status: string, latest?: Deployment): Tone {
   return 'idle'
 }
 
+// The app's own state as a chip: "Running", "Missing"… in the shared status tones; "Deploying" while
+// a deployment is under way
+export function appChip(status: string, latest?: Deployment): { label: string; cls: string } {
+  const tone = appTone(status, latest)
+  const busy = latest && ['queued', 'building', 'starting'].includes(latest.status)
+  const label = busy ? 'Deploying' : status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown'
+  return { label, cls: `tone tone-${tone === 'idle' ? 'neutral' : tone}` }
+}
+
 export const STATUS_LABEL: Record<Deployment['status'], string> = {
   queued: 'Queued',
   building: 'Building',

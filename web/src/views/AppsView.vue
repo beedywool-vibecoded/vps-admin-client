@@ -4,9 +4,8 @@ import { useRoute } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import M3Shape from '@/components/M3Shape.vue'
 import ShapeLoader from '@/components/ShapeLoader.vue'
-import StatusDot from '@/components/StatusDot.vue'
 import { api, type AppView, type GitHubStatus } from '@/lib/api'
-import { BUILD_LABEL, STATUS_LABEL, appTone } from '@/lib/deploys'
+import { BUILD_LABEL, STATUS_LABEL, appChip } from '@/lib/deploys'
 import { ago } from '@/lib/format'
 import { confirm, toast, toastError } from '@/lib/ui'
 import type { ShapeKind } from '@/lib/shapes'
@@ -131,7 +130,6 @@ onBeforeUnmount(() => clearInterval(timer))
       <M3Shape :kind="SHAPES[i % SHAPES.length]!" :size="48" :fill="i % 2 ? 'var(--secc)' : 'var(--pc)'" />
       <div class="grow">
         <div class="name">
-          <StatusDot :tone="appTone(a.status, a.latest)" :label="a.status" />
           {{ a.id }}
           <span v-if="a.dir" class="chip folder-chip" v-tip="a.dir"><Icon name="folder" :size="14" /> Existing folder</span>
         </div>
@@ -140,6 +138,7 @@ onBeforeUnmount(() => clearInterval(timer))
         </div>
       </div>
       <div class="deploy small">
+        <span class="chip" :class="appChip(a.status, a.latest).cls">{{ appChip(a.status, a.latest).label }}</span>
         <template v-if="a.latest">
           <span class="chip" :class="a.latest.status">{{ STATUS_LABEL[a.latest.status] }}</span>
           <span class="muted">{{ a.latest.sha.slice(0, 7) }} · {{ ago(a.latest.createdAt) }}</span>
@@ -222,9 +221,34 @@ onBeforeUnmount(() => clearInterval(timer))
   background: var(--warn);
   color: var(--on-warn);
 }
+/* Phone: the deployment's status chip, commit and time go under the repository line */
 @media (max-width: 760px) {
+  .app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 6px;
+  }
+  .app > svg:first-child {
+    grid-row: span 2;
+  }
   .deploy {
-    display: none;
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .deploy .muted {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .app > :last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }
 </style>

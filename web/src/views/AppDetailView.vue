@@ -14,7 +14,9 @@ import BuildCommands from '@/components/BuildCommands.vue'
 import AccessPicker from '@/components/AccessPicker.vue'
 import ChangeSourceDialog from '@/components/ChangeSourceDialog.vue'
 import { api, streamDeployment, type AccessMode, type AppView, type BuildType, type Deployment, type EnvVar, type UpdateCheck } from '@/lib/api'
-import { BUILD_LABEL, STATUS_LABEL, appTone, depTone } from '@/lib/deploys'
+import { BUILD_LABEL, STATUS_LABEL, appChip, depTone } from '@/lib/deploys'
+import { phone } from '@/lib/media'
+import M3Menu, { type MenuItem } from '@/components/M3Menu.vue'
 import { ago, dateTime } from '@/lib/format'
 import { confirm, toast, toastError } from '@/lib/ui'
 
@@ -168,6 +170,12 @@ async function saveEnv() {
   }
 }
 
+// Phone: what doesn't fit beside Redeploy and Restart, named in a menu
+const headMenu = computed<MenuItem[]>(() => [
+  { label: checking.value ? 'Checking for updates…' : 'Check for updates', icon: 'sync', disabled: checking.value, run: () => void checkUpdates() },
+  ...(app.value?.url ? [{ label: 'Open the site', icon: 'external' as const, run: () => void window.open(app.value!.url, '_blank', 'noopener') }] : []),
+])
+
 async function checkUpdates() {
   checking.value = true
   try {
@@ -273,28 +281,26 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="app" class="page">
     <header class="head">
-      <RouterLink to="/apps" class="icon-btn st" aria-label="Back to apps"><Icon name="back" /></RouterLink>
-      <M3Shape kind="cookie" :size="52" fill="var(--pc)" class="head-shape" />
-      <div class="grow">
-        <h1>{{ app.id }}</h1>
-        <div class="meta small muted">
-          <span class="state"><StatusDot :tone="appTone(app.status, app.latest)" :label="app.status" /> {{ running ? 'Deploying' : app.status }}</span>
-          <a v-if="app.url" :href="app.url" target="_blank" rel="noopener">{{ app.url.replace('https://', '') }}</a>
-          <span><Icon name="github" :size="14" /> {{ app.repo }}</span>
-          <span><Icon name="branch" :size="14" /> {{ app.branch }}</span>
-          <span>{{ BUILD_LABEL[app.live?.build || app.latest?.build || app.build] }}</span>
-          <span v-if="app.live?.hostPort">127.0.0.1:{{ app.live.hostPort }}</span>
-          <span v-if="app.dir"><Icon name="folder" :size="14" /> <code>{{ app.dir }}</code></span>
-        </div>
+      <div class="title-row">
+        <RouterLink to="/apps" class="icon-btn st" aria-label="Back to apps" v-tip="'Apps'"><Icon name="back" /></RouterLink>
+        <h1 class="ellipsis">{{ app.id }}</h1>
+        <span class="chip" :class="appChip(app.status, app.latest).cls">{{ appChip(app.status, app.latest).label }}</span>
+      </div>
+      <div class="meta small muted">
+        <a v-if="app.url" :href="app.url" target="_blank" rel="noopener" class="url"><Icon name="external" :size="14" /> {{ app.url.replace('https://', '') }}</a>
+        <span><Icon name="github" :size="14" /> {{ app.repo }} · {{ app.branch }}</span>
+        <span>{{ BUILD_LABEL[app.live?.build || app.latest?.build || app.build] }}<template v-if="app.live?.hostPort"> · 127.0.0.1:{{ app.live.hostPort }}</template></span>
+        <span v-if="app.dir"><Icon name="folder" :size="14" /> <code class="plain">{{ app.dir }}</code></span>
       </div>
       <div class="head-acts">
-      <button class="btn btn-text st check-upd" type="button" :disabled="checking" :aria-busy="checking" aria-label="Check for updates" v-tip="'Check for updates'" @click="checkUpdates">
-        <ShapeLoader v-if="checking" small label="Checking for updates" />
-        <Icon v-else name="updates" :size="18" />
-        <span class="check-text">Check for updates</span>
-      </button>
-      <button class="btn btn-outlined st" type="button" :disabled="busy || !app.live" @click="restart">Restart</button>
-      <button class="btn btn-filled st" type="button" :disabled="busy || running" @click="redeploy">Redeploy</button>
+        <button class="btn btn-filled st" type="button" :disabled="busy || running" @click="redeploy">
+          <ShapeLoader v-if="running" small label="Deploying" /><Icon v-else name="restart" :size="18" /> Redeploy
+        </button>
+        <button class="btn btn-outlined st" type="button" :disabled="busy || !app.live" @click="restart"><Icon name="power" :size="18" /> Restart</button>
+        <button v-if="!phone" class="btn btn-text st" type="button" :disabled="checking" @click="checkUpdates">
+          <ShapeLoader v-if="checking" small label="Checking for updates" /><Icon v-else name="sync" :size="18" /> Check for updates
+        </button>
+        <M3Menu v-else :items="headMenu" label="More actions for this app" />
       </div>
     </header>
 
@@ -436,16 +442,47 @@ onBeforeUnmount(() => {
   background: var(--tc);
   color: var(--on-tc);
 }
+/* Back, name and status chip; the details under them; the actions on their own row */
 .head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 8px;
+}
+.title-row {
+  display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  margin-left: -8px;
+}
+.title-row h1 {
+  min-width: 0;
+  font-size: 30px;
+}
+.title-row .chip {
+  flex: none;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-left: 40px;
+}
+.meta > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.url {
+  color: var(--primary);
+  text-decoration: none;
 }
 .head-acts {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  margin-top: 4px;
 }
 .head h1 {
   font-size: 30px;
@@ -645,39 +682,19 @@ onBeforeUnmount(() => {
   gap: 8px;
 }
 @media (max-width: 760px) {
-  /* Back and title on one line, the details under the title, the actions on their own row */
-  .head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 8px 10px;
-  }
-  .head-shape {
-    display: none;
-  }
-  .head h1 {
+  .title-row h1 {
     font-size: 26px;
-    overflow-wrap: anywhere;
   }
-  .head-acts {
-    grid-column: 1 / -1;
+  .meta {
+    flex-direction: column;
+    padding-left: 0;
   }
-  /* Redeploy takes the width, Restart beside it, the update check as an icon */
+  /* Redeploy takes the width, Restart beside it, the rest in the menu */
   .head-acts {
     flex-wrap: nowrap;
   }
   .head-acts .btn-filled {
-    order: -1;
     flex: 1;
-  }
-  .check-upd {
-    order: 1;
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-  .check-text {
-    display: none;
   }
   /* A deployment: state, commit and time on the first line, its message under them */
   .dep-main {
