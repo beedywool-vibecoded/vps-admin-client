@@ -192,7 +192,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <div class="card-head">
         <h2>Usage</h2>
         <span v-if="snap" class="chip chip-outline net">Network ↓ {{ rate(snap.netRx) }} · ↑ {{ rate(snap.netTx) }}</span>
-        <div class="seg" role="radiogroup" aria-label="Time range">
+        <div class="segmented" role="radiogroup" aria-label="Time range">
           <button
             v-for="s in ['1h', '24h'] as const"
             :key="s"
@@ -203,6 +203,7 @@ onBeforeUnmount(() => clearInterval(timer))
             :class="{ on: span === s }"
             @click="span = s"
           >
+            <Icon v-if="span === s" name="check" :size="18" />
             {{ s === '1h' ? 'Last hour' : 'Last day' }}
           </button>
         </div>
@@ -496,28 +497,6 @@ onBeforeUnmount(() => clearInterval(timer))
 .status {
   width: 160px;
   text-align: right;
-}
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--outline);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.seg button {
-  height: 36px;
-  padding: 0 16px;
-  border: none;
-  background: transparent;
-  color: var(--on-surface);
-  font-size: 13px;
-  font-weight: 500;
-}
-.seg button + button {
-  border-left: 1px solid var(--outline);
-}
-.seg button.on {
-  background: var(--secc);
-  color: var(--on-secc);
 }
 @media (max-width: 760px) {
   .metrics {

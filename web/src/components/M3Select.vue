@@ -9,6 +9,8 @@ export interface Option<V> {
   value: V
   label: string
   hint?: string
+  // Shown at 38 % and not pickable: a choice the server doesn't offer right now (its hint says why)
+  disabled?: boolean
 }
 
 const model = defineModel<T>({ required: true })
@@ -63,13 +65,18 @@ function outside(e: Event) {
 }
 function pick(i: number) {
   const o = shown.value[i]
+  if (o?.disabled) return
   if (o) model.value = o.value
   hide()
 }
 function move(d: number) {
   const n = shown.value.length
   if (!n) return
-  active.value = (active.value + d + n) % n
+  // Skips the options that can't be picked
+  for (let k = 0; k < n; k++) {
+    active.value = (active.value + d + n) % n
+    if (!shown.value[active.value]?.disabled) break
+  }
   nextTick(reveal)
 }
 function onKey(e: KeyboardEvent) {
@@ -139,8 +146,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
           :data-i="i"
           role="option"
           class="opt"
-          :class="{ active: i === active, sel: o.value === model }"
+          :class="{ active: i === active, sel: o.value === model, off: o.disabled }"
           :aria-selected="o.value === model"
+          :aria-disabled="o.disabled || undefined"
           @pointerenter="active = i"
           @click="pick(i)"
         >
@@ -156,6 +164,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 </template>
 
 <style scoped>
+.opt.off {
+  opacity: 0.38;
+  cursor: default;
+}
 .select {
   position: relative;
 }

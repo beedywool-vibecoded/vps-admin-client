@@ -221,13 +221,13 @@ onBeforeUnmount(() => clearInterval(timer))
         <code v-if="items[0]?.workDir" class="plain">{{ items[0].workDir }}</code>
       </p>
       <div v-if="name !== 'Standalone' || scriptsFor(items[0]?.workDir).length" class="links" data-hscroll>
-        <RouterLink v-if="appIds.has(name)" :to="`/apps/${name}`" class="chip-btn st"><Icon name="apps" :size="18" /> Open app</RouterLink>
-        <button v-for="sc in scriptsFor(items[0]?.workDir)" :key="sc.name" class="chip-btn st" type="button" @click="runFor = sc">
+        <RouterLink v-if="appIds.has(name)" :to="`/apps/${name}`" class="btn btn-tonal st"><Icon name="apps" :size="18" /> Open app</RouterLink>
+        <button v-for="sc in scriptsFor(items[0]?.workDir)" :key="sc.name" class="btn btn-tonal st" type="button" @click="runFor = sc">
           <Icon name="terminal" :size="18" /> {{ sc.title || sc.name }}<span v-if="sc.running" class="dotr" />
         </button>
         <template v-if="name !== 'Standalone'">
-          <button type="button" class="chip-btn st" @click="startRename(name)"><Icon name="edit" :size="18" /> Rename</button>
-          <button type="button" class="chip-btn st" @click="iconFor = name"><Icon name="palette" :size="18" /> Icon</button>
+          <button type="button" class="btn btn-tonal st" @click="startRename(name)"><Icon name="edit" :size="18" /> Rename</button>
+          <button type="button" class="btn btn-tonal st" @click="iconFor = name"><Icon name="palette" :size="18" /> Icon</button>
         </template>
       </div>
       <div v-for="c in items" :key="c.id" class="row">
@@ -347,6 +347,9 @@ onBeforeUnmount(() => clearInterval(timer))
   overflow-wrap: anywhere;
 }
 /* Group actions: one sideways row of tonal chips, never wrapping */
+.links .btn {
+  flex: none;
+}
 .links {
   display: flex;
   gap: 8px;
@@ -357,21 +360,6 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .links::-webkit-scrollbar {
   display: none;
-}
-.chip-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px 0 12px;
-  border: none;
-  border-radius: 18px;
-  background: var(--sch);
-  color: var(--on-surface);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
 }
 .dotr {
   flex: none;

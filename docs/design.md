@@ -321,7 +321,9 @@ the right half.
   on focus. Inside a dialog or a section they go one surface step up (`--schh`).
 - Group fields under a `.sec-label` (icon 18 px + 13 px label) or in `FormSection`s.
 - One option = one `SwitchRow` (whole row toggles, icon 20 px, label and hint).
-- A choice among few: `.segmented`; among many: `M3Select`.
+- A choice among few: `.segmented`; among many: `M3Select`. When the options need a sentence each,
+  or don't fit across a phone, use `M3Select` with `hint`s; an option that isn't available stays
+  in the list, greyed (`disabled: true`), its hint saying why.
 - A rule that can only get stricter: show the forbidden options disabled at 38 % opacity, not
   hidden.
 - Validate on the server too; its message is shown as is.

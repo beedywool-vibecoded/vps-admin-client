@@ -250,12 +250,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
     <Transition name="step" mode="out-in" @after-enter="fitCard">
     <section v-if="step === 1" ref="cardEl" class="card source" :style="{ maxHeight: cardMax ? `${cardMax}px` : undefined }">
         <h2>{{ mode === 'github' ? 'Pick a repository' : 'Public repository' }}</h2>
-        <div class="modes" role="tablist" aria-label="Repository source">
-          <button type="button" role="tab" class="mode st" :class="{ on: mode === 'github' }" :aria-selected="mode === 'github'" :disabled="!gh?.connected" @click="mode = 'github'">
-            <Icon name="github" :size="18" /> GitHub App
+        <div class="segmented" role="radiogroup" aria-label="Repository source">
+          <button type="button" role="radio" class="st" :class="{ on: mode === 'github' }" :aria-checked="mode === 'github'" :disabled="!gh?.connected" @click="mode = 'github'">
+            <Icon :name="mode === 'github' ? 'check' : 'github'" :size="18" /> GitHub App
           </button>
-          <button type="button" role="tab" class="mode st" :class="{ on: mode === 'public' }" :aria-selected="mode === 'public'" @click="mode = 'public'">
-            Public URL
+          <button type="button" role="radio" class="st" :class="{ on: mode === 'public' }" :aria-checked="mode === 'public'" @click="mode = 'public'">
+            <Icon v-if="mode === 'public'" name="check" :size="18" /> Public URL
           </button>
         </div>
 
@@ -296,7 +296,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
             </button>
           </div>
           <div v-if="repo" class="actions">
-            <button class="btn btn-filled btn-lg st" type="button" @click="step = 2">Continue</button>
+            <button class="btn btn-filled st" type="button" @click="step = 2">Continue</button>
           </div>
         </template>
 
@@ -319,10 +319,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
             A public repository cannot notify this server when you push, so automatic deploys stay off. Use Redeploy on the app after a push.
           </p>
           <div class="actions">
-            <button v-if="repo && isExternal" class="btn btn-text btn-lg st" type="button" @click="step = 2">
+            <button v-if="repo && isExternal" class="btn btn-text st" type="button" @click="step = 2">
               Keep {{ repo.fullName }}
             </button>
-            <button class="btn btn-filled btn-lg st" type="button" :disabled="resolving || !publicUrl.trim()" @click="usePublic">
+            <button class="btn btn-filled st" type="button" :disabled="resolving || !publicUrl.trim()" @click="usePublic">
               <ShapeLoader v-if="resolving" small label="Checking repository" />
               {{ resolving ? 'Checking…' : 'Continue' }}
             </button>
@@ -346,7 +346,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
           <div class="grid">
             <div class="ffield">
               <label class="tf">
-                <span>Name</span>
+                <span class="lbl">Name</span>
                 <input :value="name" spellcheck="false" @input="name = slugify(($event.target as HTMLInputElement).value)" />
               </label>
               <small>Also the container name</small>
@@ -354,7 +354,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
             <M3Select v-model="branch" label="Branch" :options="branchOptions" />
             <div class="ffield">
               <label class="tf">
-                <span>Root folder</span>
+                <span class="lbl">Root folder</span>
                 <input v-model.trim="rootDir" placeholder="/" spellcheck="false" />
               </label>
               <small>For a monorepo, the folder of this app</small>
@@ -382,14 +382,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
           <div class="grid">
             <div class="ffield">
               <label class="tf">
-                <span>Port</span>
+                <span class="lbl">Port</span>
                 <input v-model.number="port" inputmode="numeric" :class="{ warn: needsPort }" />
               </label>
               <small>{{ effectiveBuild === 'compose' ? 'The port your compose file publishes on 127.0.0.1' : needsPort ? 'Required: the Dockerfile has no EXPOSE line' : 'The port the app listens on inside the container' }}</small>
             </div>
             <div class="ffield">
               <label class="tf">
-                <span>Memory limit (MiB)</span>
+                <span class="lbl">Memory limit (MiB)</span>
                 <input v-model.number="memoryMb" inputmode="numeric" placeholder="0" />
               </label>
               <small>0 for no limit</small>
@@ -425,8 +425,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
             <div class="ctl"><input v-model.number="keep" class="num" inputmode="numeric" aria-label="Versions kept" /></div>
           </div>
           <div class="actions">
-            <button class="btn btn-text btn-lg st" type="button" @click="step = 1">Back</button>
-            <button class="btn btn-filled btn-lg st" type="button" :disabled="invalid" @click="step = 3">Continue</button>
+            <button class="btn btn-text st" type="button" @click="step = 1">Back</button>
+            <button class="btn btn-filled st" type="button" :disabled="invalid" @click="step = 3">Continue</button>
           </div>
         </div>
       </section>
@@ -459,8 +459,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
         </div>
 
         <div class="actions">
-          <button class="btn btn-text btn-lg st" type="button" @click="step = 2">Back</button>
-          <button class="btn btn-filled btn-lg st" type="button" :disabled="saving || invalid" @click="submit">
+          <button class="btn btn-text st" type="button" @click="step = 2">Back</button>
+          <button class="btn btn-filled st" type="button" :disabled="saving || invalid" @click="submit">
             <ShapeLoader v-if="saving" small label="Creating app" />
             {{ saving ? 'Creating…' : 'Deploy' }}
           </button>
@@ -587,32 +587,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
 .config h2 {
   font-size: 20px;
 }
-.modes {
-  display: flex;
-  gap: 6px;
-}
-.mode {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--outline);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-}
-.mode.on {
-  border-color: var(--primary);
-  background: var(--pc);
-  color: var(--on-pc);
-}
-.mode:disabled {
-  opacity: 0.45;
-}
 .public-url {
   width: 100%;
 }
@@ -701,41 +675,6 @@ code {
   font-size: 12px;
   line-height: 16px;
   color: var(--on-sv);
-}
-.tf {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  padding: 6px 16px;
-  border-radius: 12px 12px 4px 4px;
-  background: var(--schh);
-  border-bottom: 1px solid var(--on-sv);
-  overflow: hidden;
-}
-.tf:focus-within {
-  border-bottom-color: var(--primary);
-  box-shadow: inset 0 -1px 0 var(--primary);
-}
-.tf span {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.tf input {
-  height: 24px;
-  border: none;
-  background: none;
-  outline: none;
-  font-size: 16px;
-  color: var(--on-surface);
-  padding: 0;
 }
 .tf input.warn {
   color: var(--warn);

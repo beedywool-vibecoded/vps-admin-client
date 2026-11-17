@@ -403,25 +403,22 @@ onBeforeUnmount(() => {
           </template>
           <div class="settings-body">
             <h2 id="acct">AI provider</h2>
-            <div class="providers" role="radiogroup" aria-label="AI provider">
+            <div class="segmented" role="radiogroup" aria-label="AI provider">
               <button
                 v-for="p in providers"
                 :key="p.id"
                 type="button"
-                class="prov st"
+                class="st"
                 role="radio"
                 :aria-checked="p.active"
-                :class="{ sel: p.active }"
+                :class="{ on: p.active }"
                 @click="choose(p)"
               >
-                <span class="dot" :class="{ on: p.ready }" aria-hidden="true" />
-                <span class="grow ptext">
-                  <span class="strong">{{ p.label }}</span>
-                  <span class="small muted">{{ p.badge }}</span>
-                </span>
                 <Icon v-if="p.active" name="check" :size="18" />
+                {{ p.label.replace(' Code', '') }}
               </button>
             </div>
+            <p v-if="active" class="small muted prov-note"><span class="dot" :class="{ on: active.ready }" aria-hidden="true" /> {{ active.badge }} · {{ active.ready ? 'ready' : 'not connected' }}</p>
 
             <p v-if="active?.hint" class="small muted">{{ active.hint }}</p>
 
@@ -531,9 +528,9 @@ onBeforeUnmount(() => {
               : active?.hint || `${label} answers with the tools of this panel. Every change waits for your approval.` }}
           </p>
           <div v-if="settings?.configured" class="suggestions">
-            <button v-for="s in SUGGESTIONS" :key="s" type="button" class="suggestion st" @click="(input = s), send()">{{ s }}</button>
+            <button v-for="s in SUGGESTIONS" :key="s" type="button" class="chip chip-outline suggestion st" @click="(input = s), send()">{{ s }}</button>
           </div>
-          <button v-else-if="active?.needsKey" class="btn btn-filled btn-lg st" type="button" @click="keyOpen = true">Connect</button>
+          <button v-else-if="active?.needsKey" class="btn btn-filled st" type="button" @click="keyOpen = true">Connect</button>
           <RouterLink v-else class="btn btn-tonal st to-settings" to="/assistant?settings=1"><Icon name="settings" :size="18" /> Assistant settings</RouterLink>
         </div>
 
@@ -703,32 +700,6 @@ onBeforeUnmount(() => {
 .panel p {
   margin: 0;
 }
-.providers {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.prov {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 16px;
-  border: 1px solid var(--outline-v);
-  background: transparent;
-  color: var(--on-surface);
-  text-align: left;
-}
-.prov.sel {
-  background: var(--sch);
-  border-color: var(--primary);
-}
-.ptext {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 .install {
   margin: 8px 0 0;
   padding: 10px 12px;
@@ -739,6 +710,12 @@ onBeforeUnmount(() => {
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-all;
+}
+.prov-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
 }
 .provider {
   gap: 8px;
@@ -909,10 +886,6 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   margin: 4px 4px 6px;
 }
-.hist-head .btn {
-  height: 34px;
-  padding: 0 14px;
-}
 .conv {
   position: relative;
   display: flex;
@@ -1014,13 +987,12 @@ onBeforeUnmount(() => {
   gap: 8px;
   margin-top: 8px;
 }
+/* M3 suggestion chips: the shared chip, as a button */
 .suggestion {
-  padding: 10px 16px;
-  border-radius: 16px;
-  border: 1px solid var(--outline-v);
-  background: var(--sc);
-  color: var(--on-surface);
+  height: 32px;
+  font: inherit;
   font-size: 14px;
+  cursor: pointer;
 }
 .bubble {
   padding: 12px 16px;

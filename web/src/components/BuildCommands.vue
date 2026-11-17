@@ -30,19 +30,19 @@ const node = computed(() => props.build === 'node' || props.build === 'static')
       <template v-if="node || !build">
         <div class="ffield">
           <label class="tf">
-            <span>Install</span>
+            <span class="lbl">Install</span>
             <input v-model.trim="model.installCmd" placeholder="npm ci" spellcheck="false" />
           </label>
         </div>
         <div class="ffield">
           <label class="tf">
-            <span>Build</span>
+            <span class="lbl">Build</span>
             <input v-model.trim="model.buildCmd" placeholder="npm run build" spellcheck="false" />
           </label>
         </div>
         <div v-if="build !== 'static'" class="ffield">
           <label class="tf">
-            <span>Start</span>
+            <span class="lbl">Start</span>
             <input v-model.trim="model.startCmd" placeholder="npm start" spellcheck="false" />
           </label>
           <small>Runs with <code>sh -c</code>, <code>PORT=3000</code> is set</small>
@@ -50,14 +50,14 @@ const node = computed(() => props.build === 'node' || props.build === 'static')
       </template>
       <div v-if="build === 'dockerfile' || !build" class="ffield">
         <label class="tf">
-          <span>Dockerfile</span>
+          <span class="lbl">Dockerfile</span>
           <input v-model.trim="model.dockerfile" placeholder="Dockerfile" spellcheck="false" />
         </label>
         <small>Relative to the root folder</small>
       </div>
       <div v-if="build === 'compose' || !build" class="ffield">
         <label class="tf">
-          <span>Compose file</span>
+          <span class="lbl">Compose file</span>
           <input v-model.trim="model.composeFile" placeholder="compose.yaml" spellcheck="false" />
         </label>
         <small>Relative to the root folder</small>
@@ -94,41 +94,5 @@ const node = computed(() => props.build === 'node' || props.build === 'static')
   font-size: 12px;
   line-height: 16px;
   color: var(--on-sv);
-}
-.tf {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  padding: 6px 16px;
-  border-radius: 12px 12px 4px 4px;
-  background: var(--schh);
-  border-bottom: 1px solid var(--on-sv);
-  overflow: hidden;
-}
-.tf:focus-within {
-  border-bottom-color: var(--primary);
-  box-shadow: inset 0 -1px 0 var(--primary);
-}
-.tf span {
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.tf input {
-  height: 24px;
-  border: none;
-  background: none;
-  outline: none;
-  padding: 0;
-  color: var(--on-surface);
-  font-family: var(--mono);
-  font-size: 13px;
 }
 </style>

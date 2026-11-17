@@ -769,28 +769,6 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: 8px;
 }
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--outline);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.seg button {
-  height: 40px;
-  padding: 0 18px;
-  border: none;
-  background: transparent;
-  color: var(--on-surface);
-  font-size: 14px;
-  font-weight: 500;
-}
-.seg button + button {
-  border-left: 1px solid var(--outline);
-}
-.seg button.on {
-  background: var(--secc);
-  color: var(--on-secc);
-}
 .seeds {
   display: flex;
   flex-wrap: wrap;

@@ -82,7 +82,7 @@ onBeforeUnmount(() => clearInterval(timer))
   <div class="page">
     <div class="page-title">
       <h1>Apps</h1>
-      <RouterLink to="/apps/new" class="btn btn-filled btn-lg st"><Icon name="plus" :size="20" /> New app</RouterLink>
+      <RouterLink to="/apps/new" class="btn btn-filled st"><Icon name="plus" :size="20" /> New app</RouterLink>
     </div>
 
     <section v-if="gh && !gh.connected" class="card connect" :class="{ later: apps.length }">
@@ -98,7 +98,7 @@ onBeforeUnmount(() => clearInterval(timer))
           <RouterLink to="/apps/new">New app</RouterLink>.
         </p>
       </div>
-      <button class="btn btn-filled btn-lg st" type="button" :disabled="connecting" @click="connect">
+      <button class="btn btn-filled st" type="button" :disabled="connecting" @click="connect">
         <Icon name="github" :size="20" /> Connect GitHub
       </button>
     </section>

@@ -104,7 +104,7 @@ async function pair() {
         <p v-if="error" class="notice small" role="alert"><Icon name="alert" :size="18" /> {{ error }}</p>
         <div class="actions">
           <button v-if="!first" type="button" class="btn btn-text st" @click="router.back()">Cancel</button>
-          <button type="submit" class="btn btn-filled btn-lg st" :disabled="!ready || busy">
+          <button type="submit" class="btn btn-filled st" :class="{ 'btn-lg': first }" :disabled="!ready || busy">
             <ShapeLoader v-if="busy" small label="Pairing" /><Icon v-else name="link" :size="20" /> {{ busy ? 'Pairing…' : 'Pair server' }}
           </button>
         </div>
@@ -169,7 +169,7 @@ code {
   gap: 8px;
   flex-wrap: wrap;
 }
-.actions .btn-lg {
+.actions .btn-filled {
   flex: 1 1 200px;
 }
 </style>

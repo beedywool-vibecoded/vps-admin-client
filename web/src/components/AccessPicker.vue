@@ -2,6 +2,7 @@
 // How an app is reached, limited to what the server has: public domain via the proxy,
 // VPN-only, Tailscale, or 127.0.0.1.
 import { computed, onMounted, ref } from 'vue'
+import M3Select from './M3Select.vue'
 import Icon from './Icon.vue'
 import { api, type AccessMode, type ServerSetup } from '@/lib/api'
 
@@ -49,6 +50,7 @@ const options = computed(() => {
       id: 'public' as const,
       icon: 'globe' as const,
       title: 'Public domain',
+      short: 'Public',
       sub: proxy.value || (setup.value ? 'No reverse proxy set up by the installer' : 'Through the reverse proxy'),
       disabled: !!setup.value && !setup.value.sites,
     },
@@ -56,6 +58,7 @@ const options = computed(() => {
       id: 'vpn' as const,
       icon: 'lock' as const,
       title: 'VPN only',
+      short: 'VPN',
       sub: 'The domain answers only to the networks you list (WireGuard, ZeroTier, an office)',
       disabled: !!setup.value && !setup.value.sites,
     },
@@ -63,6 +66,7 @@ const options = computed(() => {
       id: 'tailscale' as const,
       icon: 'security' as const,
       title: 'Tailscale only',
+      short: 'Tailscale',
       sub: !e
         ? 'On this server\'s tailnet name'
         : !ts
@@ -74,43 +78,29 @@ const options = computed(() => {
               : `https://${ts.name}:port, private to your tailnet`,
       disabled: !!e && !(ts?.running && ts.https),
     },
-    { id: 'local' as const, icon: 'server' as const, title: 'No domain', sub: 'Reachable on 127.0.0.1 only, for other containers or an SSH tunnel', disabled: false },
+    { id: 'local' as const, icon: 'server' as const, title: 'No domain', short: 'Local', sub: 'Reachable on 127.0.0.1 only, for other containers or an SSH tunnel', disabled: false },
   ]
 })
+const selectOptions = computed(() =>
+  options.value.map((o) => ({ value: o.id, label: o.title, hint: o.sub, disabled: o.disabled && o.id !== access.value })),
+)
 </script>
 
 <template>
   <div class="access">
-    <div class="opts" role="radiogroup" aria-label="Access">
-      <button
-        v-for="o in options"
-        :key="o.id"
-        type="button"
-        role="radio"
-        class="opt st"
-        :class="{ on: access === o.id }"
-        :aria-checked="access === o.id"
-        :disabled="o.disabled && access !== o.id"
-        @click="access = o.id"
-      >
-        <Icon :name="o.icon" :size="20" />
-        <span class="txt">
-          <span class="t">{{ o.title }}</span>
-          <span class="s">{{ o.sub }}</span>
-        </span>
-      </button>
-    </div>
+    <!-- Four choices with an explanation each: the shared select, unavailable ones greyed with their reason -->
+    <M3Select v-model="access" label="Who can reach it" :options="selectOptions" />
     <div v-if="access === 'public' || access === 'vpn'" class="grid">
       <div class="ffield">
         <label class="tf">
-          <span>Domain</span>
+          <span class="lbl">Domain</span>
           <input v-model.trim="domain" placeholder="app.example.com" spellcheck="false" />
         </label>
         <small>Point its DNS to this server; HTTPS is automatic</small>
       </div>
       <div v-if="access === 'vpn'" class="ffield">
         <label class="tf">
-          <span>Allowed networks</span>
+          <span class="lbl">Allowed networks</span>
           <input v-model.trim="allow" placeholder="10.8.0.0/24, 192.168.1.0/24" spellcheck="false" />
         </label>
         <small>Your devices must reach the domain through these networks</small>
@@ -134,40 +124,6 @@ const options = computed(() => {
   flex-direction: column;
   gap: 12px;
 }
-.opts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-  gap: 8px;
-}
-.opt {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--outline-v);
-  border-radius: 16px;
-  background: transparent;
-  color: var(--on-surface);
-  text-align: left;
-  font: inherit;
-}
-.opt.on {
-  background: var(--secc);
-  border-color: var(--secc);
-  color: var(--on-secc);
-}
-.txt {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.t {
-  font-weight: 500;
-}
-.s {
-  font-size: 12px;
-  opacity: 0.8;
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
@@ -186,41 +142,6 @@ const options = computed(() => {
   font-size: 12px;
   line-height: 16px;
   color: var(--on-sv);
-}
-.tf {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  padding: 6px 16px;
-  border-radius: 12px 12px 4px 4px;
-  background: var(--schh);
-  border-bottom: 1px solid var(--on-sv);
-  overflow: hidden;
-}
-.tf:focus-within {
-  border-bottom-color: var(--primary);
-  box-shadow: inset 0 -1px 0 var(--primary);
-}
-.tf span {
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.tf input {
-  height: 24px;
-  border: none;
-  background: none;
-  outline: none;
-  font-size: 16px;
-  color: var(--on-surface);
-  padding: 0;
 }
 .nets {
   display: flex;

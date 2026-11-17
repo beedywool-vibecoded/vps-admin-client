@@ -38,28 +38,27 @@ function onPaste(i: number, e: ClipboardEvent) {
 <template>
   <div class="env">
     <div v-for="(v, i) in vars" :key="i" class="env-row">
-      <input
-        v-model.trim="v.key"
-        class="key"
-        placeholder="NAME"
-        aria-label="Variable name"
-        spellcheck="false"
-        @paste="onPaste(i, $event)"
-      />
-      <input
-        :value="v.value"
-        class="val"
-        :type="v.secret ? 'password' : 'text'"
-        :placeholder="v.keep ? 'unchanged' : 'value'"
-        aria-label="Value"
-        spellcheck="false"
-        autocomplete="off"
-        @input="onValue(v, ($event.target as HTMLInputElement).value)"
-      />
-      <M3Checkbox v-model="v.secret" v-tip="'Hidden in the panel once saved'" class="secret small" label="secret" />
-      <button class="icon-btn st" type="button" :aria-label="`Remove ${v.key || 'variable'}`" @click="remove(i)">
-        <Icon name="close" :size="18" />
-      </button>
+      <label class="tf key">
+        <span class="lbl">Name</span>
+        <input v-model.trim="v.key" placeholder="NAME" spellcheck="false" @paste="onPaste(i, $event)" />
+      </label>
+      <label class="tf val">
+        <span class="lbl">Value</span>
+        <input
+          :value="v.value"
+          :type="v.secret ? 'password' : 'text'"
+          :placeholder="v.keep ? 'Unchanged' : ''"
+          spellcheck="false"
+          autocomplete="off"
+          @input="onValue(v, ($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <div class="row-acts">
+        <M3Checkbox v-model="v.secret" v-tip="'Hidden in the panel once saved'" class="secret small" label="Secret" />
+        <button class="icon-btn st" type="button" :aria-label="`Remove ${v.key || 'variable'}`" v-tip="'Remove'" @click="remove(i)">
+          <Icon name="trash" :size="20" />
+        </button>
+      </div>
     </div>
     <p v-if="!vars.length" class="muted small">No variable. Tip: paste a whole .env file into a name field.</p>
     <button class="btn btn-tonal st add" type="button" @click="add"><Icon name="plus" :size="18" /> Add a variable</button>
@@ -70,35 +69,34 @@ function onPaste(i: number, e: ClipboardEvent) {
 .env {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
+/* One variable: name and value side by side, its options after them; a tile of its own on a phone */
 .env-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.env-row input:not([type='checkbox']) {
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--outline-v);
-  background: var(--scc);
-  color: var(--on-surface);
-  font-family: var(--mono);
-  font-size: 13px;
-  min-width: 0;
-}
 .key {
-  flex: 0 1 220px;
-  color: var(--primary) !important;
+  flex: 0 1 240px;
+}
+.key input,
+.val input {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.key input {
+  color: var(--primary);
 }
 .val {
   flex: 1;
 }
-.secret {
+.row-acts {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.secret {
   white-space: nowrap;
 }
 .add {
@@ -106,10 +104,19 @@ function onPaste(i: number, e: ClipboardEvent) {
 }
 @media (max-width: 760px) {
   .env-row {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--scl, var(--sc));
+    border: 1px solid var(--sch);
   }
   .key {
-    flex: 1 1 100%;
+    flex: none;
+  }
+  .row-acts {
+    justify-content: space-between;
   }
 }
 </style>

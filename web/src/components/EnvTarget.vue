@@ -24,7 +24,7 @@ const path = defineModel<string>('path', { required: true })
     </div>
     <div v-if="file" class="ffield">
       <label class="tf">
-        <span>Path of the file</span>
+        <span class="lbl">Path of the file</span>
         <input v-model.trim="path" placeholder=".env" spellcheck="false" autocomplete="off" />
       </label>
       <small>Relative to the app's folder, for example .env or config/.env. It is rewritten at each deployment and never committed.</small>
@@ -54,37 +54,5 @@ const path = defineModel<string>('path', { required: true })
   font-size: 12px;
   line-height: 16px;
   color: var(--on-sv);
-}
-.tf {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  padding: 6px 16px;
-  border-radius: 12px 12px 4px 4px;
-  background: var(--schh);
-  border-bottom: 1px solid var(--on-sv);
-  overflow: hidden;
-}
-.tf:focus-within {
-  border-bottom-color: var(--primary);
-  box-shadow: inset 0 -1px 0 var(--primary);
-}
-.tf span {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary);
-}
-.tf input {
-  height: 24px;
-  border: none;
-  background: none;
-  outline: none;
-  font-size: 16px;
-  color: var(--on-surface);
-  padding: 0;
 }
 </style>

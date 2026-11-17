@@ -376,11 +376,11 @@ onBeforeUnmount(() => {
         </div>
         <div class="grid">
           <M3Select v-model="form.branch" label="Branch" :options="branchOptions" />
-          <label class="tf"><span>Root folder</span><input v-model.trim="form.rootDir" placeholder="/" /></label>
-          <label class="tf"><span>Port</span><input v-model.number="form.port" inputmode="numeric" /></label>
+          <label class="tf"><span class="lbl">Root folder</span><input v-model.trim="form.rootDir" placeholder="/" /></label>
+          <label class="tf"><span class="lbl">Port</span><input v-model.number="form.port" inputmode="numeric" /></label>
           <template v-if="!app.dir">
-            <label class="tf"><span>Memory limit (MiB, 0 for none)</span><input v-model.number="form.memoryMb" inputmode="numeric" /></label>
-            <label class="tf"><span>Versions kept</span><input v-model.number="form.keep" inputmode="numeric" /></label>
+            <label class="tf"><span class="lbl">Memory limit (MiB, 0 for none)</span><input v-model.number="form.memoryMb" inputmode="numeric" /></label>
+            <label class="tf"><span class="lbl">Versions kept</span><input v-model.number="form.keep" inputmode="numeric" /></label>
           </template>
           <M3Select v-if="!app.dir" v-model="form.build" label="Build" :options="buildOptions" />
         </div>
@@ -615,46 +615,6 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
-}
-/* Matches M3Select's height */
-.tf {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  padding: 6px 16px;
-  border-radius: 12px 12px 4px 4px;
-  background: var(--schh);
-  border-bottom: 1px solid var(--on-sv);
-  overflow: hidden;
-}
-.tf:focus-within {
-  border-bottom-color: var(--primary);
-  box-shadow: inset 0 -1px 0 var(--primary);
-}
-.tf span {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.tf input,
-.tf select {
-  height: 24px;
-  border: none;
-  background: none;
-  outline: none;
-  font-size: 16px;
-  color: var(--on-surface);
-  padding: 0;
-}
-.tf select option {
-  background: var(--sch);
 }
 .setting {
   display: flex;
