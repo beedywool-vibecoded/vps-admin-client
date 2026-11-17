@@ -1,0 +1,9 @@
+services:
+  client:
+    build: .
+    restart: unless-stopped
+    environment:
+      # The Launcher allowed to show the client in a frame (e.g. https://launcher.example.com)
+      LAUNCHER_ORIGIN: ${LAUNCHER_ORIGIN:-}
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-8080}:8080"
