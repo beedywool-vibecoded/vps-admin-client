@@ -86,9 +86,8 @@ onBeforeUnmount(() => clearInterval(timer))
     </div>
 
     <section v-if="gh && !gh.connected" class="card connect">
-      <Icon name="github" />
-      <div class="grow">
-        <h2>Deploy from GitHub</h2>
+      <div class="card-head"><Icon name="github" /><h2>Deploy from GitHub</h2></div>
+      <div>
         <p class="muted">
           Creates a private GitHub App for this server in one click: it can only read the repositories you
           choose, and tells the server when you push so it redeploys by itself. GitHub then lets
@@ -159,13 +158,12 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .connect {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
-.connect h2 {
-  font-size: 22px;
-  margin-bottom: 6px;
+.connect .card-head {
+  margin-bottom: 4px;
 }
 .connect p {
   margin: 0 0 8px;

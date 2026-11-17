@@ -63,7 +63,7 @@ async function link() {
     <div v-if="problem" class="note small">{{ problem }}</div>
     <template v-if="!loading">
       <M3Select v-model="repo" label="Repository" :options="options" />
-      <label class="field"><input v-model="branch" placeholder="Branch" aria-label="Branch" spellcheck="false" /></label>
+      <label class="tf"><span class="lbl">Branch</span><input v-model="branch" placeholder="Branch" aria-label="Branch" spellcheck="false" /></label>
       <div class="row-s">
         <div class="grow"><div>Update on every push</div><div class="muted small">Otherwise only with the Update button</div></div>
         <M3Switch v-model="autoDeploy" label="Update on every push" />

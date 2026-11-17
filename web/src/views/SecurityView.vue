@@ -136,6 +136,8 @@ onMounted(() => load())
 .score svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   animation: spin 40s linear infinite;
 }
 @keyframes spin {
@@ -253,6 +255,33 @@ onMounted(() => load())
 @media (max-width: 760px) {
   .state {
     display: none;
+  }
+}
+/* Phone: the score beside the verdict, the tally and the note under both */
+@media (max-width: 760px) {
+  .summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  .summary > .grow {
+    display: contents;
+  }
+  .summary h2 {
+    font-size: 20px;
+  }
+  .summary .tally,
+  .summary p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .score {
+    width: 84px;
+    height: 84px;
+  }
+  .score span {
+    font-size: 24px;
   }
 }
 </style>

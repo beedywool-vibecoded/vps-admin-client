@@ -304,8 +304,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
           <p class="muted small url-hint">
             Paste the URL of any public GitHub repository, like <code>https://github.com/navidrome/navidrome</code>. Nothing has to be installed on GitHub.
           </p>
-          <label class="field public-url">
-            <Icon name="github" :size="20" />
+          <label class="tf public-url"><span class="lbl">Public GitHub repository URL</span>
             <input
               v-model="publicUrl"
               placeholder="https://github.com/owner/repository"

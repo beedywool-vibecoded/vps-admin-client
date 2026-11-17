@@ -160,7 +160,7 @@ onBeforeUnmount(() => closeStream?.())
             </div>
           </div>
           <div class="actions">
-            <label class="field args">
+            <label class="tf args"><span class="lbl">{{ `Arguments for ${s.name}` }}</span>
               <input v-model="args[s.name]" placeholder="Arguments (optional)" :aria-label="`Arguments for ${s.name}`" spellcheck="false" @keydown.enter="run(s)" />
             </label>
             <button v-if="s.running" class="btn btn-outlined st" type="button" @click="follow(s)">Output</button>
@@ -199,7 +199,7 @@ onBeforeUnmount(() => closeStream?.())
     <M3Dialog v-model="renameOpen" title="Rename the script">
       <p class="muted small" style="margin: 0">Only the name shown in the panel changes. The command line keeps <code>{{ renaming?.name }}</code>.</p>
       <form @submit.prevent="saveTitle">
-        <label class="field"><input v-model="newTitle" :placeholder="renaming?.name" aria-label="Name shown" maxlength="60" /></label>
+        <label class="tf"><span class="lbl">Name shown</span><input v-model="newTitle" :placeholder="renaming?.name" aria-label="Name shown" maxlength="60" /></label>
       </form>
       <template #actions>
         <button v-if="renaming?.title" class="btn btn-text st" type="button" @click="(newTitle = ''), saveTitle()">Reset</button>
@@ -294,7 +294,6 @@ onBeforeUnmount(() => closeStream?.())
 }
 .args {
   flex: 1;
-  height: 44px;
 }
 .args input {
   font-family: var(--mono);

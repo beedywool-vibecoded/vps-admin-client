@@ -144,7 +144,7 @@ code {
   border-radius: 6px;
   background: var(--sch);
   font-size: 13px;
-  word-break: break-all;
+  white-space: nowrap;
 }
 .form {
   width: 100%;

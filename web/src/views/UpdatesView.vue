@@ -2,6 +2,7 @@
 import { serverTarget } from '@/lib/api'
 import { computed, onMounted, ref } from 'vue'
 import M3Shape from '@/components/M3Shape.vue'
+import M3Expand from '@/components/M3Expand.vue'
 import M3Switch from '@/components/M3Switch.vue'
 import Icon from '@/components/Icon.vue'
 import RebootDialog from '@/components/RebootDialog.vue'
@@ -119,20 +120,24 @@ onMounted(async () => {
 
     <section class="card stack">
       <div class="head">
-        <M3Shape kind="cookie" :size="56" fill="var(--pc)" />
-        <div class="grow">
-          <h2>VPS Admin agent</h2>
-          <div class="muted small">
-            Version <strong>{{ st?.current ?? '…' }}</strong> ·
-            {{ st?.checkedAt ? `checked ${ago(st.checkedAt)}` : 'never checked' }}
+        <div class="ident">
+          <M3Shape kind="cookie" :size="48" fill="var(--pc)" />
+          <div class="grow">
+            <h2>VPS Admin agent</h2>
+            <div class="muted small">
+              Version <strong>{{ st?.current ?? '…' }}</strong> ·
+              {{ st?.checkedAt ? `checked ${ago(st.checkedAt)}` : 'never checked' }}
+            </div>
           </div>
         </div>
+        <div class="head-acts">
         <button class="btn btn-tonal st" type="button" :disabled="checking || installing" @click="check">
           {{ checking ? 'Checking…' : 'Check now' }}
         </button>
         <button v-if="st?.available" class="btn btn-filled st" type="button" :disabled="installing" @click="install">
           {{ installing ? 'Installing…' : `Install ${st.latest?.tag}` }}
         </button>
+        </div>
       </div>
 
       <div v-if="st?.error" class="note bad"><Icon name="alert" :size="18" /> {{ st.error }}</div>
@@ -145,23 +150,26 @@ onMounted(async () => {
         <div class="rel-head">
           <strong>{{ st.latest.tag }}</strong>
           <span v-if="st.latest.prerelease" class="chip">pre-release</span>
-          <span class="muted small">{{ dateTime(st.latest.published) }}</span>
-          <a :href="st.latest.url" target="_blank" rel="noopener" class="btn btn-text st">On GitHub <Icon name="external" :size="16" /></a>
+          <span class="muted small rel-date">{{ dateTime(st.latest.published) }}</span>
+          <a :href="st.latest.url" target="_blank" rel="noopener" class="icon-btn st" aria-label="Release on GitHub" v-tip="'Release on GitHub'"><Icon name="external" :size="20" /></a>
         </div>
         <pre class="notes">{{ st.latest.notes || 'No release notes.' }}</pre>
       </div>
 
-      <div class="setting source">
-        <div class="grow">
-          <div>Update source</div>
+      <M3Expand class="source">
+        <template #summary>
+          <span class="src-sum">
+            <span>Update source</span>
+            <span class="muted small ellipsis">{{ st?.repo ?? '…' }}</span>
+          </span>
+        </template>
+        <div class="src-body">
           <div class="muted small">
             Releases are read from this GitHub repository. Use <code>{{ st?.defaultRepo ?? '…' }}</code> for the official
             builds, or a link to your own fork. Only builds signed with the project key are installed.
           </div>
-        </div>
         <form class="source-form" @submit.prevent="setSource(source.trim())">
-          <label class="field">
-            <Icon name="github" :size="20" />
+          <label class="tf"><span class="lbl">Update source repository</span>
             <input
               v-model="source"
               placeholder="owner/name or https://github.com/owner/name"
@@ -187,7 +195,8 @@ onMounted(async () => {
             Reset to the default
           </button>
         </form>
-      </div>
+        </div>
+      </M3Expand>
       <div class="setting">
         <div class="grow">
           <div>Install updates automatically</div>
@@ -206,10 +215,12 @@ onMounted(async () => {
 
     <section class="card stack">
       <div class="head">
-        <M3Shape kind="clover" :size="56" fill="var(--tc)" />
-        <div class="grow">
-          <h2>System packages</h2>
-          <div class="muted small">{{ packages?.detail ?? 'Checking…' }}</div>
+        <div class="ident">
+          <M3Shape kind="clover" :size="48" fill="var(--tc)" />
+          <div class="grow">
+            <h2>System packages</h2>
+            <div class="muted small">{{ packages?.detail ?? 'Checking…' }}</div>
+          </div>
         </div>
         <button class="btn st" :class="reboot && reboot.status !== 'ok' ? 'btn-filled' : 'btn-outlined'" type="button" @click="rebootOpen = true">
           <Icon name="power" :size="18" /> Restart the server
@@ -231,11 +242,38 @@ onMounted(async () => {
   flex-direction: column;
   gap: 16px;
 }
+/* Shape and title stay together; the buttons go after them, or under them on a phone */
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
+}
+.ident {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ident h2 {
+  font-size: 20px;
+}
+.head-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.src-sum {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.src-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
 }
 .head h2 {
   font-size: 22px;
@@ -264,12 +302,12 @@ onMounted(async () => {
 }
 .rel-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
-.rel-head .btn-text {
-  margin-left: auto;
+.rel-date {
+  flex: 1;
+  min-width: 0;
 }
 .notes {
   margin: 10px 0 0;
@@ -297,7 +335,7 @@ onMounted(async () => {
   gap: 8px;
   width: 100%;
 }
-.source-form .field {
+.source-form .tf {
   flex: 1 1 280px;
   min-width: 220px;
 }

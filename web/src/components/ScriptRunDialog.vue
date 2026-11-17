@@ -61,7 +61,7 @@ async function run() {
       <span v-else-if="state === 'done'" class="chip" :class="result.exitCode === 0 && !result.error ? 'ok' : 'bad'">exit {{ result.exitCode }}</span>
     </template>
     <div v-if="state === 'ready'" class="run-row">
-      <label class="field grow"><input v-model="args" placeholder="Arguments (optional)" aria-label="Arguments" spellcheck="false" @keydown.enter="run" /></label>
+      <label class="tf grow"><span class="lbl">Arguments</span><input v-model="args" placeholder="Arguments (optional)" aria-label="Arguments" spellcheck="false" @keydown.enter="run" /></label>
       <button class="btn btn-filled st" type="button" @click="run"><Icon name="play" :size="18" /> Run</button>
     </div>
     <pre v-else ref="pre" class="out">{{ output || 'Waiting for output…' }}<template v-if="result.error">{{ '\n' + result.error }}</template></pre>

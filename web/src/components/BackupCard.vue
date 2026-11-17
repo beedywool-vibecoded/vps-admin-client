@@ -5,7 +5,7 @@ import Icon from '@/components/Icon.vue'
 import M3Dialog from '@/components/M3Dialog.vue'
 import M3Select from '@/components/M3Select.vue'
 import M3Switch from '@/components/M3Switch.vue'
-import ShapeLoader from '@/components/ShapeLoader.vue'
+import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatusDot from '@/components/StatusDot.vue'
 import { api, type BackupStatus } from '@/lib/api'
 import { bytes, dateTime } from '@/lib/format'
@@ -217,7 +217,7 @@ function saveSchedule() {
 <template>
   <div class="backup-stack">
     <section v-if="loading" class="card">
-      <div class="loading-block"><ShapeLoader label="Loading backups" /></div>
+      <SkeletonBlock kind="rows" :count="3" />
     </section>
 
     <template v-else-if="st">
@@ -241,13 +241,13 @@ function saveSchedule() {
           The token is kept on this server and only sent to Google. The passphrase encrypts every archive: without it, a
           backup cannot be opened, and with it an archive gives back every secret the panel holds, so keep it in your password manager.
         </p>
-        <label class="stack">
-          <span class="small">rclone token</span>
-          <textarea v-model="token" class="area" spellcheck="false" :placeholder="st.hasToken ? 'Saved: paste a new token to replace it' : '{&quot;access_token&quot;:&quot;…&quot;,&quot;refresh_token&quot;:&quot;…&quot;}'" />
+        <label class="tf">
+          <span class="lbl">rclone token</span>
+          <textarea v-model="token" spellcheck="false" :placeholder="st.hasToken ? 'Saved: paste a new token to replace it' : '{&quot;access_token&quot;:&quot;…&quot;,&quot;refresh_token&quot;:&quot;…&quot;}'" />
         </label>
-        <label class="stack">
-          <span class="small">Passphrase (12 characters or more)</span>
-          <input v-model="passphrase" class="area one" type="password" autocomplete="new-password" :placeholder="st.hasPassphrase ? 'Saved: paste a new passphrase to replace it' : ''" />
+        <label class="tf">
+          <span class="lbl">Passphrase</span>
+          <input v-model="passphrase" type="password" autocomplete="new-password" :placeholder="st.hasPassphrase ? 'Saved: paste a new passphrase to replace it' : ''" />
         </label>
         <div class="acts">
           <button class="btn btn-filled st" type="button" :disabled="busy === 'save'" @click="connect">
@@ -319,12 +319,18 @@ function saveSchedule() {
           </div>
 
           <div class="schedule">
-            <label class="fld">
-              <span>Folder on the Drive</span>
+            <label class="tf folder">
+              <span class="lbl">Folder on the Drive</span>
               <input v-model="path" placeholder="vps-admin" spellcheck="false" autocomplete="off" />
             </label>
-            <label class="mini">At <input v-model.number="hour" type="number" min="0" max="23" /> :00</label>
-            <label class="mini">Keep <input v-model.number="keep" type="number" min="1" max="60" /> archives</label>
+            <label class="tf">
+              <span class="lbl">Hour</span>
+              <span class="unit"><input v-model.number="hour" type="number" min="0" max="23" inputmode="numeric" /><span class="muted">:00</span></span>
+            </label>
+            <label class="tf">
+              <span class="lbl">Archives kept</span>
+              <input v-model.number="keep" type="number" min="1" max="60" inputmode="numeric" />
+            </label>
           </div>
 
           <div class="acts">
@@ -437,37 +443,6 @@ function saveSchedule() {
   margin: 0 0 10px;
   max-width: 72ch;
 }
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.area {
-  width: 100%;
-  min-height: 96px;
-  padding: 12px 14px;
-  border: 1px solid var(--outline);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  resize: vertical;
-}
-.area:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
-}
-.area.one {
-  min-height: 0;
-  height: 46px;
-  font-family: inherit;
-  font-size: 14px;
-  resize: none;
-}
 .settings .row:first-child {
   border-top: none;
 }
@@ -486,56 +461,29 @@ function saveSchedule() {
 .empty {
   margin: 6px 0 0;
 }
+/* Folder on its own line, hour and archives kept side by side under it */
 .schedule {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
   margin-top: 14px;
 }
-.fld {
-  flex: 1 1 240px;
-  min-width: 0;
+.schedule .folder {
+  grid-column: 1 / -1;
+}
+.unit {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: baseline;
+  gap: 2px;
 }
-.fld span {
-  padding-left: 2px;
-  font-size: 12px;
-  color: var(--on-sv);
+.unit input {
+  width: 3ch;
 }
-.fld input {
-  height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--outline);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
+.backup-stack .tf + .tf {
+  margin-top: 12px;
 }
-.fld input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
-}
-.mini {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
-  font-size: 13px;
-  color: var(--on-sv);
-}
-.mini input {
-  width: 64px;
-  height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--outline);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
+.schedule .tf + .tf {
+  margin-top: 0;
 }
 .kind {
   width: 260px;

@@ -534,6 +534,20 @@ a:hover {
   background: var(--schh);
 }
 
+/* A row that ends in a small control (switch, icon button, menu, a short alert field) keeps it
+   beside its text on every width: only rows ending in text buttons may wrap them underneath */
+.row:has(> :last-child:is(.switch, .icon-btn, .menu-host, .chip)),
+.setting:has(> :last-child:is(.switch, .icon-btn, .menu-host, .chip, .tf)) {
+  flex-wrap: nowrap;
+}
+.row:has(> :last-child:is(.switch, .icon-btn, .menu-host, .chip)) > .grow,
+.setting:has(> :last-child:is(.switch, .icon-btn, .menu-host, .chip, .tf)) > .grow {
+  flex: 1 1 0;
+}
+.switch {
+  flex: none;
+}
+
 /* A loader waiting in place of a page's content: centered, with room around it */
 .loading-block {
   display: grid;

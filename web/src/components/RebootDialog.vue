@@ -48,7 +48,7 @@ async function reboot() {
         Every site, container and service stops for about a minute while the server reboots. Containers with a
         restart policy and enabled services come back on their own.
       </p>
-      <label class="field">
+      <label class="tf"><span class="lbl">Server name</span>
         <input v-model="typed" :placeholder="`Type ${session.host?.hostname ?? 'the server name'} to confirm`" aria-label="Server name" autocomplete="off" spellcheck="false" />
       </label>
     </template>

@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import M3Slider from '@/components/M3Slider.vue'
 import M3Switch from '@/components/M3Switch.vue'
+import M3Menu from '@/components/M3Menu.vue'
+import CollapsibleCard from '@/components/CollapsibleCard.vue'
 import M3Dialog from '@/components/M3Dialog.vue'
 import { appearance, loadAppearance, removeBackground, setOpacity, uploadBackground, backgroundUrl } from '@/lib/appearance'
 import { api, type AlertSettings, type AuditEntry, type Device, type ServerSetup, type Tool } from '@/lib/api'
@@ -297,11 +299,8 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <section class="card">
-      <div class="card-head">
-        <h2>Server background</h2>
-        <span class="muted small">Shown to everyone, on the panel and in the app</span>
-      </div>
+    <CollapsibleCard id="srv-bg" icon="image" title="Server background" :summary="appearance.background ? 'Image' : 'Plain'">
+      <p class="muted small lead">Shown to everyone, on the panel and in the app</p>
       <div class="bg-row">
         <div class="preview" :class="{ empty: !appearance.background }">
           <img v-if="appearance.background && backgroundUrl" :src="backgroundUrl" alt="" :style="{ opacity }" />
@@ -322,13 +321,10 @@ onMounted(async () => {
           <p class="muted small" style="margin: 0">JPEG, PNG or WebP, up to 8 MB. Cards stay opaque so text keeps its contrast.</p>
         </div>
       </div>
-    </section>
+    </CollapsibleCard>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Alerts</h2>
-        <span class="muted small">A webhook for what breaks on this server</span>
-      </div>
+    <CollapsibleCard id="srv-alerts" icon="bell" title="Alerts" :summary="alertEnabled ? `On · disk above ${alertDisk}%` : 'Off'">
+      <p class="muted small lead">A webhook for what breaks on this server</p>
       <div class="setting">
         <div class="grow">
           <div>Notify me</div>
@@ -344,8 +340,7 @@ onMounted(async () => {
           </div>
         </div>
         <div class="alert-row">
-          <label class="field grow">
-            <Icon name="bell" :size="20" />
+          <label class="tf grow"><span class="lbl">Webhook URL</span>
             <input
               v-model="alertWebhook"
               placeholder="https://ntfy.sh/my-topic"
@@ -365,29 +360,25 @@ onMounted(async () => {
           <div>Disk alert</div>
           <div class="muted small">Warn me when a disk goes above this share</div>
         </div>
-        <label class="field alert-disk">
-          <input
+        <label class="tf alert-disk"><span class="lbl">Above</span>
+          <span class="pct-row"><input
             v-model.number="alertDisk"
             type="number"
             min="50"
             max="99"
             aria-label="Disk threshold in percent"
             @change="saveAlerts({ disk: diskLimit() })"
-          />
-          <span class="muted small">%</span>
+          /><span class="muted">%</span></span>
         </label>
       </div>
       <p v-if="alertSet?.error" class="alert-error muted small">
         <Icon name="alert" :size="16" />
         <span>Last delivery failed: {{ alertSet.error }}{{ alertSet.errorAt ? ` (${ago(new Date(alertSet.errorAt * 1000).toISOString())})` : '' }}</span>
       </p>
-    </section>
+    </CollapsibleCard>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Server setup</h2>
-        <span class="muted small">What this server offers to publish apps · detected {{ setup ? ago(setup.environment.checked) : '…' }}</span>
-      </div>
+    <CollapsibleCard id="srv-setup" folded icon="server" title="Server setup" :summary="setup ? 'Proxy, domains, firewall, networks' : '…'">
+      <p class="muted small lead">What this server offers to publish apps · detected {{ setup ? ago(setup.environment.checked) : '…' }}</p>
       <div v-if="!setup && !setupError" class="setup-grid" aria-busy="true">
         <div v-for="n in 6" :key="n" class="tile skeleton" />
         <span class="sr-only">Looking at the server…</span>
@@ -481,12 +472,9 @@ onMounted(async () => {
           </span>
         </p>
       </template>
-    </section>
+    </CollapsibleCard>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Devices</h2>
-      </div>
+    <CollapsibleCard id="srv-devices" folded icon="phone" title="Devices" :summary="`${devices.length} device${devices.length === 1 ? '' : 's'}`">
       <p class="muted small" style="margin: 0 0 8px">
         To add a phone or another browser, run <code>sudo vps-admin pair</code> on the server and enter the code there.
       </p>
@@ -496,7 +484,7 @@ onMounted(async () => {
           <div>Who uses this browser?</div>
           <div class="muted small">Every device now has the name of its person, so admins can tell each other apart</div>
         </div>
-        <label class="field self-field"><input v-model="selfOwner" placeholder="Your name" aria-label="Your name" maxlength="60" autocomplete="name" /></label>
+        <label class="tf self-field"><span class="lbl">Your name</span><input v-model="selfOwner" placeholder="Your name" aria-label="Your name" maxlength="60" autocomplete="name" /></label>
         <button class="btn btn-filled st" type="submit" :disabled="!selfOwner.trim()">Save</button>
       </form>
       <div v-for="p in people" :key="p.owner" class="person">
@@ -517,16 +505,15 @@ onMounted(async () => {
               added {{ ago(d.createdAt) }} · seen {{ ago(d.lastSeenAt) }}{{ d.lastIp ? ` from ${d.lastIp}` : '' }}
             </div>
           </div>
-          <button class="icon-btn st" type="button" :aria-label="`Rename ${d.name}`" v-tip="'Rename'" @click="startEdit(d)"><Icon name="edit" small /></button>
-          <button class="btn btn-text st" type="button" @click="revoke(d)">Remove</button>
+          <M3Menu :items="[{ label: 'Rename', icon: 'edit', run: () => startEdit(d) }, { label: 'Remove', icon: 'trash', danger: true, run: () => void revoke(d) }]" :label="`Actions for ${d.name}`" />
         </div>
       </div>
-    </section>
+    </CollapsibleCard>
 
     <M3Dialog v-model="editOpen" title="Rename the device">
       <form class="edit-form" @submit.prevent="saveEdit">
-        <label class="field"><Icon name="person" :size="20" /><input v-model="editOwner" placeholder="Person" aria-label="Person using it" maxlength="60" /></label>
-        <label class="field"><Icon :name="editing?.kind === 'app' ? 'phone' : 'globe'" :size="20" /><input v-model="editName" placeholder="Device" aria-label="Device name" maxlength="60" /></label>
+        <label class="tf"><span class="lbl">Person using it</span><input v-model="editOwner" placeholder="Person" aria-label="Person using it" maxlength="60" /></label>
+        <label class="tf"><span class="lbl">Device name</span><input v-model="editName" placeholder="Device" aria-label="Device name" maxlength="60" /></label>
       </form>
       <template #actions>
         <button class="btn btn-text st" type="button" @click="editOpen = false">Cancel</button>
@@ -534,11 +521,8 @@ onMounted(async () => {
       </template>
     </M3Dialog>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Activity</h2>
-        <span class="muted small">Every sign-in and action, kept for a year</span>
-      </div>
+    <CollapsibleCard id="srv-activity" folded icon="history" title="Activity" :summary="audit.length ? `${audit.length} events` : 'Nothing yet'">
+      <p class="muted small lead">Every sign-in and action, kept for a year</p>
       <div class="audit-list" :class="{ open: auditOpen }">
       <div v-for="e in shownAudit" :key="e.id" class="row audit">
         <span class="mark" :class="e.ok ? 'ok' : 'fail'" :aria-label="e.ok ? 'Succeeded' : 'Failed'">{{ e.ok ? '✓' : '!' }}</span>
@@ -567,13 +551,10 @@ onMounted(async () => {
           Load older
         </button>
       </div>
-    </section>
+    </CollapsibleCard>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Rerun the installer</h2>
-        <span class="muted small">Repairs the service and adds what a new version needs</span>
-      </div>
+    <CollapsibleCard id="srv-install" folded icon="terminal" title="Rerun the installer" :summary="'Repair and add what a new version needs'">
+      <p class="muted small lead">Repairs the service and adds what a new version needs</p>
       <p class="muted small" style="margin: 0 0 10px">
         It keeps the database, the apps and the current URL. Run it after an update when the release needs a system package
         or the privileged helper, like rclone and FUSE for Google Drive backups.
@@ -588,11 +569,14 @@ onMounted(async () => {
         It reruns the installer of the latest release. To change how the panel is reached, give it the installer's options,
         for example <code>sudo vps-admin install --domain panel.example.com</code>.
       </p>
-    </section>
+    </CollapsibleCard>
   </div>
 </template>
 
 <style scoped>
+.lead {
+  margin: 0 0 12px;
+}
 .cmd {
   display: flex;
   align-items: center;
@@ -842,7 +826,6 @@ onMounted(async () => {
 }
 .self-field {
   flex: 1 1 180px;
-  background: var(--surface);
 }
 .person + .person {
   margin-top: 8px;
@@ -874,7 +857,7 @@ onMounted(async () => {
   color: var(--on-sv);
 }
 .dev {
-  padding-left: 20px;
+  padding-left: 8px;
 }
 .edit-form {
   display: flex;
@@ -938,17 +921,21 @@ onMounted(async () => {
   gap: 12px;
   align-items: center;
 }
-.alert-row .field {
+.alert-row .tf {
   flex: 1 1 320px;
   min-width: 0;
 }
 .alert-disk {
-  width: 120px;
-  justify-content: flex-end;
+  flex: none;
+  width: 96px;
+}
+.pct-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
 }
 .alert-disk input {
-  width: 48px;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .alert-error {
   display: flex;

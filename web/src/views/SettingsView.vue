@@ -11,6 +11,7 @@ import ServerSettingsView from './ServerSettingsView.vue'
 import { SEEDS, external, mode, seed, type ThemeMode } from '@/lib/theme'
 import { APP } from '@/app'
 import { confirmDelete } from '@/lib/confirm'
+import M3Menu, { type MenuItem } from '@/components/M3Menu.vue'
 import { current, moveServer, removeServer, renameServer, servers, type Server, hostOf } from '@/lib/servers'
 import { toast } from '@/lib/ui'
 import { ago } from '@/lib/format'
@@ -47,6 +48,15 @@ async function forget(s: Server) {
   removeServer(s.id)
   toast(`${s.name} removed`)
   if (!servers.list.length) void router.replace('/add')
+}
+// Reorder, rename and remove in one menu: the row keeps the whole width for the name
+function serverMenu(s: Server, i: number): MenuItem[] {
+  return [
+    { label: 'Rename', icon: 'edit', run: () => startRename(s) },
+    { label: 'Move up', icon: 'chevronUp', disabled: i === 0, run: () => moveServer(s.id, -1) },
+    { label: 'Move down', icon: 'chevron', disabled: i === servers.list.length - 1, run: () => moveServer(s.id, 1) },
+    { label: 'Remove from this phone', icon: 'remove', danger: true, run: () => void forget(s) },
+  ]
 }
 </script>
 
@@ -118,12 +128,7 @@ async function forget(s: Server) {
               <div class="ellipsis">{{ s.name }}</div>
               <div class="muted small ellipsis">{{ hostOf(s) }} · paired {{ ago(s.added) }}</div>
             </div>
-            <span class="acts">
-              <button type="button" class="icon-btn st" :disabled="i === 0" aria-label="Move up" v-tip="'Move up'" @click="moveServer(s.id, -1)"><Icon name="chevronUp" /></button>
-              <button type="button" class="icon-btn st" :disabled="i === servers.list.length - 1" aria-label="Move down" v-tip="'Move down'" @click="moveServer(s.id, 1)"><Icon name="chevron" /></button>
-              <button type="button" class="icon-btn st" aria-label="Rename" v-tip="'Rename'" @click="startRename(s)"><Icon name="edit" /></button>
-              <button type="button" class="icon-btn st danger" aria-label="Remove" v-tip="'Remove from this phone'" @click="forget(s)"><Icon name="remove" /></button>
-            </span>
+            <M3Menu :items="serverMenu(s, i)" :label="`Actions for ${s.name}`" />
           </div>
         </section>
       </div>

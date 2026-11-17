@@ -14,9 +14,11 @@ const props = defineProps<{
   summary?: string
   // Something needs the viewer here (a photo to take, rules to read): opens without being remembered
   attention?: boolean
+  // Starts folded until the viewer opens it (long sections of a settings page)
+  folded?: boolean
 }>()
 
-const open = ref(loadOpen(props.id))
+const open = ref(loadOpen(props.id, undefined, !props.folded))
 watch(
   () => props.attention,
   (v) => {
@@ -46,7 +48,7 @@ function onEnd(e: TransitionEvent) {
 
 function toggle() {
   open.value = !open.value
-  saveOpen(props.id, open.value)
+  saveOpen(props.id, open.value, undefined, !props.folded)
 }
 function show() {
   if (!open.value) toggle()

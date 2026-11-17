@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import M3Shape from '@/components/M3Shape.vue'
 import M3Switch from '@/components/M3Switch.vue'
@@ -24,6 +24,10 @@ import { confirm, toast, toastError } from '@/lib/ui'
 
 const props = defineProps<{ id?: string }>()
 const router = useRouter()
+const route = useRoute()
+// Under 1000 px the list and the chat take turns, like a messaging app: the chat shows for an open
+// conversation or a new one (?new=1), the list otherwise
+const showChat = computed(() => !!props.id || route.query.new === '1')
 
 const settings = ref<AssistantSettings | null>(null)
 const models = ref<{ id: string; label: string; hint?: string }[]>([])
@@ -367,15 +371,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="assistant">
+  <div class="assistant" :class="{ 'show-chat': showChat }">
     <aside class="side" aria-label="Assistant">
       <div class="hist-head">
-        <h1>Conversations</h1>
-        <RouterLink to="/assistant" class="btn btn-tonal st"><Icon name="plus" :size="18" /> New</RouterLink>
+        <h1>Assistant</h1>
+        <RouterLink to="/assistant?new=1" class="btn btn-tonal st"><Icon name="plus" :size="18" /> New</RouterLink>
       </div>
 
       <nav class="conv-list" aria-label="Conversations">
-        <p v-if="!conversations.length" class="small muted">None yet. Ask something to start one.</p>
+        <div v-if="!conversations.length" class="none">
+          <M3Shape kind="flower" :size="56" fill="var(--pc)" />
+          <h2>No conversation yet</h2>
+          <p class="muted small">Ask about this server: logs, a failing container, a disk filling up.</p>
+          <RouterLink to="/assistant?new=1" class="btn btn-filled st"><Icon name="plus" :size="18" /> New conversation</RouterLink>
+        </div>
         <div v-for="c in conversations" :key="c.id" class="conv" :class="{ sel: c.id === conv?.id }">
           <RouterLink :to="`/assistant/${c.id}`" class="conv-link">
             <span class="ellipsis">{{ c.title }}</span>
@@ -386,7 +395,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <section class="panel settings" aria-label="Assistant settings">
-        <M3Expand>
+        <M3Expand :initially-open="route.query.settings === '1'">
           <template #summary>
             <span class="dot" :class="{ on: active?.ready }" aria-hidden="true" />
             <span class="strong">Assistant settings</span>
@@ -498,7 +507,8 @@ onBeforeUnmount(() => {
 
     <section class="chat" aria-label="Conversation">
       <header class="chat-head">
-        <M3Shape kind="sunny" :size="36" fill="var(--tc)" />
+        <RouterLink to="/assistant" class="icon-btn st back" aria-label="All conversations" v-tip="'All conversations'"><Icon name="back" :size="22" /></RouterLink>
+        <M3Shape kind="sunny" :size="36" fill="var(--tc)" class="head-shape" />
         <h2 class="grow ellipsis">{{ conv?.title ?? 'New conversation' }}</h2>
         <span class="chip chip-outline provider"><span class="dot" :class="{ on: active?.ready }" aria-hidden="true" />{{ label }}</span>
         <span class="chip chip-outline server"><span class="online" aria-hidden="true" />{{ session.host?.hostname ?? '…' }}</span>
@@ -524,6 +534,7 @@ onBeforeUnmount(() => {
             <button v-for="s in SUGGESTIONS" :key="s" type="button" class="suggestion st" @click="(input = s), send()">{{ s }}</button>
           </div>
           <button v-else-if="active?.needsKey" class="btn btn-filled btn-lg st" type="button" @click="keyOpen = true">Connect</button>
+          <RouterLink v-else class="btn btn-tonal st to-settings" to="/assistant?settings=1"><Icon name="settings" :size="18" /> Assistant settings</RouterLink>
         </div>
 
         <template v-for="it in items" :key="it.key">
@@ -598,8 +609,7 @@ onBeforeUnmount(() => {
         </template>
       </p>
       <form @submit.prevent="saveKey">
-        <label class="field">
-          <Icon name="key" :size="20" />
+        <label class="tf"><span class="lbl">API key</span>
           <input
             v-model="newKey"
             type="password"
@@ -620,7 +630,7 @@ onBeforeUnmount(() => {
         This text is added to the instructions sent with every message, whichever AI answers. It shapes how the
         assistant talks and what it focuses on; it cannot lift an approval or a blocked action.
       </p>
-      <label class="field area">
+      <label class="tf area"><span class="lbl">Personality prompt</span>
         <textarea
           v-model="personaDraft"
           rows="10"
@@ -644,8 +654,7 @@ onBeforeUnmount(() => {
         Where the panel finds Ollama. Keep it on loopback, or point it at another machine running Ollama.
       </p>
       <form @submit.prevent="saveURL">
-        <label class="field">
-          <Icon name="server" :size="20" />
+        <label class="tf"><span class="lbl">Ollama address</span>
           <input v-model="newURL" placeholder="http://127.0.0.1:11434" aria-label="Ollama address" autocomplete="off" />
         </label>
       </form>
@@ -829,12 +838,12 @@ onBeforeUnmount(() => {
   flex: none;
 }
 /* Multi-line field for the personality prompt */
-.field.area {
+.tf.area {
   height: auto;
   align-items: stretch;
   padding: 10px 14px;
 }
-.field.area textarea {
+.tf.area textarea {
   flex: 1;
   min-height: 200px;
   max-height: 42vh;
@@ -1225,28 +1234,93 @@ onBeforeUnmount(() => {
     overflow: hidden;
   }
 }
+.back,
+.to-settings {
+  display: none;
+}
+.none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 12px;
+  text-align: center;
+}
+.none h2 {
+  font-size: 18px;
+}
+.none p {
+  margin: 0;
+}
+/* Narrow screens: the list and the chat take turns (showChat), each with the whole height */
 @media (max-width: 1000px) {
   .assistant {
-    height: auto;
-    flex-direction: column;
     border: none;
     background: transparent;
+    border-radius: 0;
+  }
+  .assistant:not(.show-chat) {
+    height: auto;
+    overflow: visible;
+  }
+  .assistant:not(.show-chat) .chat,
+  .assistant.show-chat .side {
+    display: none;
   }
   .side {
-    flex: none;
-    max-height: none;
+    flex: 1;
     border-right: none;
     padding: 0;
+    overflow: visible;
   }
-  .conv-list {
-    max-height: 40dvh;
+  .side h1 {
+    font-size: 30px;
+    margin: 0;
   }
   .chat {
-    max-height: none;
-    min-height: 70vh;
     border-radius: 24px;
-    background: var(--surface);
-    border: 1px solid var(--sch);
+    background: var(--scl, var(--sc));
+    overflow: hidden;
+  }
+  .back {
+    display: inline-grid;
+    margin-left: -8px;
+  }
+  .to-settings {
+    display: inline-flex;
+  }
+  .conv-list {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .none {
+    border-radius: 24px;
+    background: var(--sc);
+  }
+  .chat-head {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .head-shape,
+  .chat-head .server {
+    display: none;
+  }
+  .thread {
+    padding: 16px;
+  }
+  .composer {
+    padding: 8px 10px 10px;
+  }
+}
+/* Phone: the chat fills the space between the top bar and the bottom bar */
+@media (max-width: 760px) {
+  .assistant.show-chat {
+    height: calc(100dvh - 76px - 16px - 76px - env(safe-area-inset-bottom));
+    margin-bottom: -16px;
+  }
+  .chat {
+    border-radius: 20px;
   }
 }
 </style>
