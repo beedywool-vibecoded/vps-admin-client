@@ -1,6 +1,6 @@
-// PWA icons (plain, maskable, Apple touch icon) from the favicon, in Lock, Parcel and Escale's style:
-// the same 12-wave "sunny" shape in #4f378b with the glyph in #eaddff, and #eaddff behind the
-// maskable and Apple icons, at the same proportions as Escale's files. Uses rsvg-convert, else ImageMagick, else Playwright's Chromium.
+// PWA icons (plain, maskable, Apple touch icon) from the favicon, in VPS Admin's own colors (those of
+// the Android app it replaces): a #eaddff cookie with #4f378b lines, and #4f378b behind the maskable
+// and Apple icons, at the same proportions as Escale's files. Uses rsvg-convert, else ImageMagick, else Playwright's Chromium.
 // Run: node tools/build-app-icons.mjs
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -14,7 +14,7 @@ const fav = readFileSync(join(pub, 'favicon.svg'), 'utf8')
 // VPS Admin's mark is the favicon itself (the 12-wave shape and three lines, the same as the
 // panel's): every icon is drawn from it, nothing else.
 const mark = fav.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
-const LAVENDER = '#eaddff'
+const PURPLE = '#4f378b'
 
 /** `size` px icon; the mark spans `frac` of it, centred, over `bg` (none: transparent). */
 function svg(frac, bg) {
@@ -46,9 +46,9 @@ function png(name, size, frac, bg) {
 // Proportions matched to Escale's icons (shape bounding box): plain 100 %, maskable 72 % (safe zone), Apple 80 %
 png('icon-192', 192, 1.0)
 png('icon-512', 512, 1.0)
-png('maskable-v2-192', 192, 0.72, LAVENDER)
-png('maskable-v2-512', 512, 0.72, LAVENDER)
-png('apple-touch-icon', 180, 0.803, LAVENDER)
+png('maskable-v2-192', 192, 0.72, PURPLE)
+png('maskable-v2-512', 512, 0.72, PURPLE)
+png('apple-touch-icon', 180, 0.803, PURPLE)
 
 // No SVG converter installed: Playwright's Chromium draws them (npm i -D playwright in web/)
 if (pending.length) {
