@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Icon from '@/components/Icon.vue'
-import ShapeLoader from '@/components/ShapeLoader.vue'
+import M3Menu, { type MenuItem } from '@/components/M3Menu.vue'
+import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatusDot, { type Tone } from '@/components/StatusDot.vue'
 import LogViewer from '@/components/LogViewer.vue'
 import { api, type Service } from '@/lib/api'
@@ -43,6 +44,14 @@ async function load() {
   }
 }
 
+// Stop and logs go in the row's menu: one main action stays visible
+function menuFor(s: Service): MenuItem[] {
+  return [
+    { label: 'Logs', icon: 'logs', run: () => (logsFor.value = s) },
+    { label: 'Stop', icon: 'stop', disabled: !!busy.value[s.name] || s.active !== 'active', run: () => void act(s, 'stop') },
+  ]
+}
+
 async function act(s: Service, action: 'start' | 'stop' | 'restart') {
   if (action !== 'start') {
     const ok = await confirm({
@@ -72,53 +81,46 @@ onMounted(load)
   <div class="page">
     <div class="page-title">
       <h1>Services</h1>
+      <span v-if="!loading" class="muted">{{ counts.running }} running<template v-if="counts.failed"> · <b class="bad">{{ counts.failed }} failed</b></template></span>
       <label class="field search">
         <Icon name="search" :size="20" />
         <input v-model="query" placeholder="Search services" aria-label="Search services" />
       </label>
     </div>
 
-    <div class="filters" role="radiogroup" aria-label="Filter services">
+    <div class="segmented" role="radiogroup" aria-label="Filter services">
       <button
         v-for="f in ['running', 'failed', 'inactive', 'all'] as const"
         :key="f"
         type="button"
         role="radio"
-        class="filter st"
+        class="st"
         :class="{ on: filter === f }"
         :aria-checked="filter === f"
         @click="filter = f"
       >
-        <Icon v-if="filter === f" name="check" small />
-        {{ f.charAt(0).toUpperCase() + f.slice(1) }} · {{ counts[f] }}
+        <Icon v-if="filter === f" name="check" :size="18" />
+        {{ f.charAt(0).toUpperCase() + f.slice(1) }}
       </button>
     </div>
 
-    <section class="card">
-      <div v-if="loading" class="loading-block"><ShapeLoader label="Loading services" /></div>
-      <p v-else-if="!shown.length" class="muted">No service matches.</p>
+    <section class="card list">
+      <SkeletonBlock v-if="loading" kind="rows" :count="6" />
+      <p v-else-if="!shown.length" class="muted empty">No service matches.</p>
       <div v-for="s in shown" :key="s.name" class="row">
         <StatusDot :tone="tone(s)" :label="s.active" />
         <div class="grow">
-          <div class="name">{{ s.name }}</div>
+          <div class="name ellipsis">{{ s.name }}</div>
           <div class="muted small ellipsis">{{ s.description }}</div>
+          <div class="state small" :class="tone(s)">{{ s.active === 'active' ? s.sub : s.active }}<template v-if="s.enabled"> · {{ s.enabled }}</template></div>
         </div>
-        <span v-if="s.enabled" class="chip chip-outline">{{ s.enabled }}</span>
-        <span class="muted small sub">{{ s.active }} · {{ s.sub }}</span>
-        <span class="actions">
-          <button v-if="s.active !== 'active'" class="icon-btn st" type="button" :aria-label="`Start ${s.name}`" :disabled="busy[s.name]" @click="act(s, 'start')">
-            <Icon name="play" :size="20" />
-          </button>
-          <button v-else class="icon-btn st" type="button" :aria-label="`Restart ${s.name}`" :disabled="busy[s.name]" @click="act(s, 'restart')">
-            <Icon name="restart" :size="20" />
-          </button>
-          <button class="icon-btn st" type="button" :aria-label="`Stop ${s.name}`" :disabled="busy[s.name] || s.active !== 'active'" @click="act(s, 'stop')">
-            <Icon name="stop" small />
-          </button>
-          <button class="icon-btn st" type="button" :aria-label="`Logs of ${s.name}`" @click="logsFor = s">
-            <Icon name="logs" :size="20" />
-          </button>
-        </span>
+        <button v-if="s.active !== 'active'" class="icon-btn st" type="button" :aria-label="`Start ${s.name}`" v-tip="'Start'" :disabled="busy[s.name]" @click="act(s, 'start')">
+          <Icon name="play" :size="20" />
+        </button>
+        <button v-else class="icon-btn st" type="button" :aria-label="`Restart ${s.name}`" v-tip="'Restart'" :disabled="busy[s.name]" @click="act(s, 'restart')">
+          <Icon name="restart" :size="20" />
+        </button>
+        <M3Menu :items="menuFor(s)" :label="`More actions for ${s.name}`" />
       </div>
     </section>
 
@@ -135,38 +137,40 @@ onMounted(load)
 .search {
   width: min(360px, 100%);
 }
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid var(--outline-v);
-  background: transparent;
-  color: var(--on-sv);
-  font-size: 14px;
+.bad {
+  color: var(--error);
   font-weight: 500;
 }
-.filter.on {
-  background: var(--secc);
-  border-color: var(--secc);
-  color: var(--on-secc);
+.list {
+  padding: 6px 8px 6px 18px;
+}
+.empty {
+  margin: 14px 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--sch);
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
 }
 .name {
   font-size: 16px;
   font-weight: 500;
 }
-.sub {
-  width: 140px;
+.state {
+  margin-top: 2px;
+  color: var(--on-sv);
 }
-.actions {
-  display: flex;
-  gap: 6px;
+.state.bad {
+  color: var(--error);
+  font-weight: 500;
 }
 </style>

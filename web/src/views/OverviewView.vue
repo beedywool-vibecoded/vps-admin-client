@@ -15,6 +15,7 @@ import { session } from '@/lib/session'
 import { barShown } from '@/lib/widgets'
 import { bytes, image, pct, rate } from '@/lib/format'
 import { toastError } from '@/lib/ui'
+import { phone } from '@/lib/media'
 
 const span = ref<'1h' | '24h'>('1h')
 const points = ref<Point[]>([])
@@ -55,7 +56,9 @@ const alert = computed(() => {
 const toFix = computed(() => security.value?.checks.filter((c) => c.status === 'warn' || c.status === 'fail') ?? [])
 const securityItems = computed(() => {
   const order = { fail: 0, warn: 1, ok: 2, unknown: 3 }
-  return [...(security.value?.checks ?? [])].sort((a, b) => order[a.status] - order[b.status]).slice(0, 8)
+  const all = [...(security.value?.checks ?? [])].sort((a, b) => order[a.status] - order[b.status])
+  // A phone shows what needs attention; the Security page has the rest
+  return phone.value ? all.filter((c) => c.status === 'fail' || c.status === 'warn').slice(0, 4) : all.slice(0, 8)
 })
 const packages = computed(() => security.value?.checks.find((c) => c.id === 'updates'))
 
@@ -63,6 +66,14 @@ interface Group {
   name: string
   items: Container[]
 }
+// One line under a group's name: what runs and what doesn't
+function summary(items: Container[]) {
+  const up = items.filter((c) => c.state === 'running').length
+  const down = items.length - up
+  if (!down) return `${up} running`
+  return up ? `${up} running · ${down} stopped` : `${down} stopped`
+}
+
 const groups = computed<Group[]>(() => {
   const map = new Map<string, Container[]>()
   for (const c of containers.value ?? []) {
@@ -133,13 +144,14 @@ onBeforeUnmount(() => clearInterval(timer))
   <div class="page">
     <div v-if="alert" class="banner" role="status">
       <Icon name="alert" :size="24" />
-      <span class="grow">{{ alert.text }}</span>
+      <span class="btext">{{ alert.text }}</span>
       <RouterLink :to="alert.to" class="btn st banner-btn">View</RouterLink>
     </div>
 
     <!-- The widget bar shows these while it is open -->
     <section v-if="!barShown" class="metrics" aria-label="Resources">
       <MetricCard
+        :compact="phone"
         :label="`CPU · ${session.host?.cores ?? '?'} cores`"
         :value="snap ? pct(snap.cpu) : '…'"
         :percent="snap?.cpu ?? 0"
@@ -148,6 +160,7 @@ onBeforeUnmount(() => clearInterval(timer))
         tint="var(--pc)"
       />
       <MetricCard
+        :compact="phone"
         label="Memory"
         :value="snap ? pct(memPct) : '…'"
         :percent="memPct"
@@ -156,6 +169,7 @@ onBeforeUnmount(() => clearInterval(timer))
         tint="var(--secc)"
       />
       <MetricCard
+        :compact="phone"
         :label="`Disk ${rootDisk?.mount ?? ''}`"
         :value="rootDisk ? pct(diskPct) : '…'"
         :percent="diskPct"
@@ -164,6 +178,7 @@ onBeforeUnmount(() => clearInterval(timer))
         tint="var(--tc)"
       />
       <MetricCard
+        :compact="phone"
         label="Containers"
         :value="containers ? String(running) : dockerError ? 'n/a' : '…'"
         :percent="containers?.length ? (100 * running) / containers.length : 0"
@@ -176,7 +191,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <section class="card">
       <div class="card-head">
         <h2>Usage</h2>
-        <span v-if="snap" class="chip chip-outline">Network ↓ {{ rate(snap.netRx) }} · ↑ {{ rate(snap.netTx) }}</span>
+        <span v-if="snap" class="chip chip-outline net">Network ↓ {{ rate(snap.netRx) }} · ↑ {{ rate(snap.netTx) }}</span>
         <div class="seg" role="radiogroup" aria-label="Time range">
           <button
             v-for="s in ['1h', '24h'] as const"
@@ -193,6 +208,7 @@ onBeforeUnmount(() => clearInterval(timer))
         </div>
       </div>
       <UsageChart :points="points" :span="span" />
+      <p v-if="snap" class="net-phone muted small">Network ↓ {{ rate(snap.netRx) }} · ↑ {{ rate(snap.netTx) }}</p>
     </section>
 
     <section class="two">
@@ -209,7 +225,7 @@ onBeforeUnmount(() => clearInterval(timer))
           <RouterLink to="/security" class="btn btn-filled st">Details</RouterLink>
         </div>
         <ul class="checks">
-          <li v-for="c in securityItems" :key="c.id">
+          <li v-for="c in securityItems" :key="c.id" :class="c.status">
             <span class="mark" :class="c.status">{{ c.status === 'ok' ? '✓' : c.status === 'unknown' ? '?' : '!' }}</span>
             <span class="ellipsis">{{ c.title }}</span>
           </li>
@@ -248,7 +264,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <div class="card-head">
         <M3Shape kind="clover" :size="28" fill="var(--ec)" />
         <h2>Failed services</h2>
-        <RouterLink to="/services?filter=failed" class="btn btn-text st">Open services</RouterLink>
+        <RouterLink to="/services?filter=failed" class="btn btn-text st">Open</RouterLink>
       </div>
       <div v-for="s in failedServices" :key="s.name" class="row">
         <StatusDot tone="bad" label="Failed" />
@@ -260,30 +276,26 @@ onBeforeUnmount(() => clearInterval(timer))
     </section>
 
     <section v-for="(g, gi) in groups" :key="g.name" class="card group" :class="{ open: openGroups.has(g.name) }" :aria-label="groupTitle(g.name)">
-      <div class="ghead">
+      <button type="button" class="ghead st" :aria-expanded="openGroups.has(g.name)" :aria-controls="`ov-grp-${gi}`" @click="toggleGroup(g.name)">
         <GroupBadge :project="g.name" :index="gi" />
-        <button type="button" class="gtoggle st" :aria-expanded="openGroups.has(g.name)" :aria-controls="`ov-grp-${gi}`" @click="toggleGroup(g.name)">
-          <span class="gtitle">
-            <span class="gname">{{ groupTitle(g.name) }}<span v-if="appearance.groupTitles?.[g.name]" class="orig"> ({{ g.name }})</span></span>
-            <code v-if="g.items[0]?.workDir" class="path plain">{{ g.items[0].workDir }}</code>
-          </span>
-          <span class="dots" aria-hidden="true"><StatusDot v-for="c in g.items.slice(0, 12)" :key="c.id" :tone="tone(c)" :label="c.state" /></span>
-          <span class="chip">{{ g.items.length }}</span>
-          <Icon name="chevron" :size="20" class="chev" />
-        </button>
-        <RouterLink :to="g.items.some((c) => c.app) ? `/apps/${g.name}` : '/containers'" class="btn btn-text st">{{ g.items.some((c) => c.app) ? 'Open app' : 'Manage' }}</RouterLink>
-      </div>
+        <span class="gtitle">
+          <span class="gname ellipsis">{{ groupTitle(g.name) }}</span>
+          <span class="muted small ellipsis">{{ summary(g.items) }}</span>
+        </span>
+        <Icon name="chevron" :size="22" class="chev" />
+      </button>
       <div :id="`ov-grp-${gi}`" class="gbody" :inert="!openGroups.has(g.name)">
         <div class="ginner">
           <div v-for="c in g.items" :key="c.id" class="row">
             <StatusDot :tone="tone(c)" :label="c.health ?? c.state" />
             <div class="grow">
-              <div class="name">{{ c.name }}</div>
-              <div class="muted small ellipsis">{{ image(c.image) }}</div>
+              <div class="name ellipsis">{{ c.name }}<span v-if="c.exposed" class="chip chip-outline pub" v-tip="'Published on every interface'">public</span></div>
+              <div class="muted small ellipsis">{{ c.status }} · {{ image(c.image) }}</div>
             </div>
-            <span v-if="c.exposed" class="chip chip-outline" v-tip="'Published on every interface'">public port</span>
-            <span class="muted small status">{{ c.status }}</span>
           </div>
+          <RouterLink :to="g.items.some((c) => c.app) ? `/apps/${g.name}` : '/containers'" class="btn btn-tonal st manage">
+            {{ g.items.some((c) => c.app) ? 'Open app' : 'Manage' }}
+          </RouterLink>
         </div>
       </div>
     </section>
@@ -294,52 +306,52 @@ onBeforeUnmount(() => clearInterval(timer))
 </template>
 
 <style scoped>
-.ghead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.group {
+  padding: 8px;
 }
-.gtoggle {
-  flex: 1;
-  min-width: 0;
+/* The whole header opens the group, as on the Containers page */
+.ghead {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 8px;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 12px;
   border: none;
-  border-radius: 16px;
+  border-radius: 20px;
   background: none;
   color: inherit;
   text-align: left;
-  font: inherit;
 }
 .gtitle {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 12px;
+  flex-direction: column;
+  gap: 2px;
 }
 .gname {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
-}
-.orig {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--on-sv);
-}
-.dots {
-  display: flex;
-  gap: 4px;
 }
 .chev {
   flex-shrink: 0;
+  color: var(--on-sv);
   transition: rotate 0.25s var(--ease);
 }
 .group.open .chev {
   rotate: 180deg;
+}
+.pub {
+  margin-left: 8px;
+  vertical-align: 2px;
+}
+.manage {
+  margin: 4px 0 8px;
+}
+.net-phone {
+  display: none;
+  margin: 8px 0 0;
 }
 .gbody {
   display: grid;
@@ -353,6 +365,9 @@ onBeforeUnmount(() => clearInterval(timer))
   overflow: hidden;
   min-height: 0;
 }
+.ginner {
+  padding: 0 12px;
+}
 .ginner > :first-child {
   margin-top: 12px;
 }
@@ -364,15 +379,19 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .banner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 14px;
+  padding: 12px 12px 12px 18px;
   border-radius: 20px;
   background: var(--ec);
   color: var(--on-ec);
 }
+.btext {
+  flex: 1;
+  min-width: 0;
+}
 .banner-btn {
+  flex: none;
   background: var(--error);
   color: var(--on-error);
 }
@@ -501,9 +520,15 @@ onBeforeUnmount(() => clearInterval(timer))
   color: var(--on-secc);
 }
 @media (max-width: 760px) {
-  .status {
-    width: auto;
-    text-align: left;
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .net {
+    display: none;
+  }
+  .net-phone {
+    display: block;
   }
 }
 </style>

@@ -40,7 +40,9 @@ const ticks = computed(() => {
   const n = props.points.length
   if (n < 2) return []
   const out: { x: number; label: string }[] = []
-  for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+  // One time label per ~90 px: three on a phone, five on a wide card
+  const fracs = W.value < 480 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]
+  for (const f of fracs) {
     const i = Math.round(f * (n - 1))
     const label = new Date(props.points[i]!.t * 1000).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })
     // Skip duplicate labels on short histories.

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import ShapeLoader from '@/components/ShapeLoader.vue'
 import StatusDot, { type Tone } from '@/components/StatusDot.vue'
+import M3Menu, { type MenuItem } from '@/components/M3Menu.vue'
 import LogViewer from '@/components/LogViewer.vue'
 import ScriptRunDialog from '@/components/ScriptRunDialog.vue'
 import RebuildDialog from '@/components/RebuildDialog.vue'
@@ -145,6 +146,21 @@ async function loadStats() {
   }
 }
 
+// One line under the group's name: what runs and what doesn't
+function summary(items: Container[]) {
+  const up = items.filter((c) => c.state === 'running').length
+  const down = items.length - up
+  if (!down) return `${up} running`
+  return up ? `${up} running · ${down} stopped` : `${down} stopped`
+}
+// Every action but the main one (start or restart) lives in the row's menu
+function menuFor(c: Container): MenuItem[] {
+  const items: MenuItem[] = [{ label: 'Logs', icon: 'logs', run: () => (logsFor.value = c) }]
+  if (c.state === 'running') items.push({ label: 'Stop', icon: 'stop', disabled: !!busy.value[c.id], run: () => void act(c, 'stop') })
+  if (c.service) items.push({ label: 'Rebuild', icon: 'wrench', run: () => ((rebuildFor.value = c), (rebuildOpen.value = true)) })
+  return items
+}
+
 async function act(c: Container, action: 'start' | 'stop' | 'restart') {
   if (action === 'stop') {
     const ok = await confirm({ title: `Stop ${c.name}?`, body: 'Its restart policy may start it again at the next reboot.', action: 'Stop', danger: true })
@@ -190,69 +206,52 @@ onBeforeUnmount(() => clearInterval(timer))
     <p v-else-if="!groups.length" class="muted">No container.</p>
 
     <section v-for="([name, items], gi) in groups" :key="name" class="card group" :class="{ open: isOpen(name) }">
-      <div class="ghead">
-        <button v-if="name !== 'Standalone'" type="button" class="badge-btn st" :aria-label="`Change the icon of ${name}`" v-tip="'Change the icon'" @click="iconFor = name">
-          <GroupBadge :project="name" :index="gi" />
-        </button>
-        <GroupBadge v-else :project="name" :index="gi" />
-        <button v-if="name !== 'Standalone'" type="button" class="icon-btn st ren" :aria-label="`Rename ${groupTitle(name)}`" v-tip="'Rename'" @click="startRename(name)">
-          <Icon name="edit" :size="16" />
-        </button>
-        <button type="button" class="gtoggle st" :aria-expanded="isOpen(name)" :aria-controls="`grp-${gi}`" @click="toggle(name)">
-          <span class="gtitle">
-            <span class="gname">{{ groupTitle(name) }}<span v-if="appearance.groupTitles?.[name]" class="orig"> ({{ name }})</span></span>
-            <code v-if="items[0]?.workDir" class="path plain">{{ items[0].workDir }}</code>
-          </span>
-          <span class="dots" aria-hidden="true"><StatusDot v-for="c in items.slice(0, 12)" :key="c.id" :tone="tone(c)" :label="c.state" /></span>
-          <span class="chip">{{ items.length }}</span>
-          <Icon name="chevron" :size="20" class="chev" />
-        </button>
-        <RouterLink v-if="appIds.has(name)" :to="`/apps/${name}`" class="btn btn-text st app-link" v-tip="'Deployments, settings and logs of this app'">
-          <Icon name="apps" :size="16" /> Open app
-        </RouterLink>
-      </div>
+      <button type="button" class="ghead st" :aria-expanded="isOpen(name)" :aria-controls="`grp-${gi}`" @click="toggle(name)">
+        <GroupBadge :project="name" :index="gi" />
+        <span class="gtitle">
+          <span class="gname ellipsis">{{ groupTitle(name) }}</span>
+          <span class="muted small ellipsis">{{ summary(items) }}</span>
+        </span>
+        <Icon name="chevron" :size="22" class="chev" />
+      </button>
       <div :id="`grp-${gi}`" class="gbody" :inert="!isOpen(name)">
       <div class="ginner">
-      <div v-if="scriptsFor(items[0]?.workDir).length" class="links">
-        <button v-for="sc in scriptsFor(items[0]?.workDir)" :key="sc.name" class="btn btn-outlined st script-btn" type="button" v-tip="sc.target" @click="runFor = sc">
-          <Icon name="terminal" :size="16" /> {{ sc.title || sc.name }}<span v-if="sc.running" class="dotr" />
+      <p v-if="items[0]?.workDir || appearance.groupTitles?.[name]" class="gpath muted small">
+        <template v-if="appearance.groupTitles?.[name]">Compose project {{ name }}<template v-if="items[0]?.workDir"> · </template></template>
+        <code v-if="items[0]?.workDir" class="plain">{{ items[0].workDir }}</code>
+      </p>
+      <div v-if="name !== 'Standalone' || scriptsFor(items[0]?.workDir).length" class="links" data-hscroll>
+        <RouterLink v-if="appIds.has(name)" :to="`/apps/${name}`" class="chip-btn st"><Icon name="apps" :size="18" /> Open app</RouterLink>
+        <button v-for="sc in scriptsFor(items[0]?.workDir)" :key="sc.name" class="chip-btn st" type="button" @click="runFor = sc">
+          <Icon name="terminal" :size="18" /> {{ sc.title || sc.name }}<span v-if="sc.running" class="dotr" />
         </button>
+        <template v-if="name !== 'Standalone'">
+          <button type="button" class="chip-btn st" @click="startRename(name)"><Icon name="edit" :size="18" /> Rename</button>
+          <button type="button" class="chip-btn st" @click="iconFor = name"><Icon name="palette" :size="18" /> Icon</button>
+        </template>
       </div>
       <div v-for="c in items" :key="c.id" class="row">
         <StatusDot :tone="tone(c)" :label="c.health ?? c.state" />
         <div class="grow">
-          <div class="name">{{ c.name }}</div>
-          <div class="meta muted small ellipsis">{{ image(c.image) }}<template v-if="ports(c)"> · {{ ports(c) }}</template></div>
+          <div class="name ellipsis">{{ c.name }}<span v-if="c.exposed" class="chip chip-outline pub" v-tip="'Docker bypasses ufw for ports published on every interface'">public</span></div>
+          <div class="meta muted small ellipsis">
+            <template v-if="stats[c.id]">{{ stats[c.id]!.cpu.toFixed(1) }}% CPU · {{ bytes(stats[c.id]!.memUsed) }} · </template>{{ image(c.image) }}<template v-if="ports(c)"> · {{ ports(c) }}</template>
+          </div>
+          <div v-if="!stats[c.id]" class="meta muted small ellipsis">{{ c.status }}</div>
         </div>
-        <span v-if="c.exposed" class="chip chip-outline" v-tip="'Docker bypasses ufw for ports published on every interface'">public</span>
-        <span class="muted small stat">
-          <template v-if="stats[c.id]">{{ stats[c.id]!.cpu.toFixed(1) }}% · {{ bytes(stats[c.id]!.memUsed) }}</template>
-          <template v-else>{{ c.status }}</template>
-        </span>
-        <span class="actions">
-          <button v-if="c.state !== 'running'" class="icon-btn st" type="button" :aria-label="`Start ${c.name}`" :disabled="busy[c.id]" @click="act(c, 'start')">
-            <Icon name="play" :size="20" />
-          </button>
-          <button v-else class="icon-btn st" type="button" :aria-label="`Restart ${c.name}`" :disabled="busy[c.id]" @click="act(c, 'restart')">
-            <Icon name="restart" :size="20" />
-          </button>
-          <button class="icon-btn st" type="button" :aria-label="`Stop ${c.name}`" :disabled="busy[c.id] || c.state !== 'running'" @click="act(c, 'stop')">
-            <Icon name="stop" small />
-          </button>
-          <button v-if="c.service" class="icon-btn st" type="button" :aria-label="`Rebuild ${c.name}`" v-tip="'Rebuild: newer image or new build, then recreate'" @click="(rebuildFor = c), (rebuildOpen = true)">
-            <Icon name="wrench" small />
-          </button>
-          <button class="icon-btn st" type="button" :aria-label="`Logs of ${c.name}`" @click="logsFor = c">
-            <Icon name="logs" :size="20" />
-          </button>
-        </span>
+        <button v-if="c.state !== 'running'" class="icon-btn st" type="button" :aria-label="`Start ${c.name}`" v-tip="'Start'" :disabled="busy[c.id]" @click="act(c, 'start')">
+          <Icon name="play" :size="20" />
+        </button>
+        <button v-else class="icon-btn st" type="button" :aria-label="`Restart ${c.name}`" v-tip="'Restart'" :disabled="busy[c.id]" @click="act(c, 'restart')">
+          <Icon name="restart" :size="20" />
+        </button>
+        <M3Menu :items="menuFor(c)" :label="`More actions for ${c.name}`" />
       </div>
       <div class="row boot">
         <div class="grow">
           <div>Start on boot</div>
           <div class="muted small">
-            {{ bootNote(items) }} Docker keeps this per container, so it survives a reboot; a redeploy can put the compose
-            file's policy back.
+            {{ bootNote(items) }} A redeploy can put the compose file's policy back.
           </div>
         </div>
         <M3Switch
@@ -269,7 +268,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <M3Dialog v-model="renameOpen" title="Rename the group">
       <p class="muted small" style="margin: 0">Everyone sees this name, on the panel and in the app. Compose keeps <code>{{ renameFor }}</code>.</p>
       <form @submit.prevent="saveTitle()">
-        <label class="field"><input v-model="newTitle" :placeholder="renameFor ?? ''" aria-label="Name shown" maxlength="60" /></label>
+        <label class="tf"><span class="lbl">Name shown</span><input v-model="newTitle" :placeholder="renameFor ?? ''" maxlength="60" /></label>
       </form>
       <template #actions>
         <button v-if="renameFor && appearance.groupTitles?.[renameFor]" class="btn btn-text st" type="button" @click="saveTitle('')">Reset</button>
@@ -293,59 +292,37 @@ onBeforeUnmount(() => clearInterval(timer))
 .search {
   width: min(380px, 100%);
 }
+.group {
+  padding: 8px;
+}
+/* The whole header opens the group */
 .ghead {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-.badge-btn {
-  display: grid;
-  padding: 0;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 12px;
   border: none;
-  border-radius: 12px;
-  background: none;
-}
-.gtoggle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 16px;
+  border-radius: 20px;
   background: none;
   color: inherit;
   text-align: left;
-  font: inherit;
 }
 .gtitle {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 12px;
+  flex-direction: column;
+  gap: 2px;
 }
 .gname {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
-}
-.orig {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--on-sv);
-}
-.ren {
-  width: 32px;
-  height: 32px;
-}
-.dots {
-  display: flex;
-  gap: 4px;
 }
 .chev {
   flex-shrink: 0;
+  color: var(--on-sv);
   transition: rotate 0.25s var(--ease);
 }
 .group.open .chev {
@@ -363,26 +340,38 @@ onBeforeUnmount(() => clearInterval(timer))
 .ginner {
   overflow: hidden;
   min-height: 0;
+  padding: 0 12px;
 }
-.ginner > :first-child {
-  margin-top: 12px;
+.gpath {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
 }
+/* Group actions: one sideways row of tonal chips, never wrapping */
 .links {
   display: flex;
-  flex-wrap: wrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -12px 6px;
+  padding: 2px 12px 10px;
+}
+.links::-webkit-scrollbar {
+  display: none;
+}
+.chip-btn {
+  flex: none;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: -4px 0 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--sch);
-}
-.links .spacer {
-  flex: 1;
-}
-.script-btn {
-  height: 34px;
-  padding: 0 14px;
-  font-size: 13px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border: none;
+  border-radius: 18px;
+  background: var(--sch);
+  color: var(--on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
 }
 .dotr {
   flex: none;
@@ -391,73 +380,30 @@ onBeforeUnmount(() => clearInterval(timer))
   border-radius: 50%;
   background: var(--warn);
 }
-.path {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--on-sv);
-  word-break: break-all;
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
+  border-top: 1px solid var(--sch);
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
 }
 .name {
   font-size: 16px;
   font-weight: 500;
 }
-.stat {
-  width: 150px;
-  text-align: right;
+.pub {
+  margin-left: 8px;
+  vertical-align: 2px;
 }
-.actions {
-  display: flex;
-  gap: 6px;
+.row.boot {
+  gap: 16px;
 }
-/* Phone layout: the name gets its own line with the state on the right, image and ports
-   under it, buttons on their own line. */
-@media (max-width: 760px) {
-  .row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'dot name state'
-      'dot meta pub'
-      'act act act';
-    column-gap: 10px;
-    row-gap: 3px;
-    align-items: center;
-    padding: 12px 6px;
-  }
-  .row > .dot {
-    grid-area: dot;
-    align-self: start;
-    margin-top: 5px;
-  }
-  /* Lets the name and the image be placed on separate lines of the same grid. */
-  .row > .grow {
-    display: contents;
-  }
-  .row > .grow > .name {
-    grid-area: name;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-  }
-  .row > .grow > .meta {
-    grid-area: meta;
-  }
-  .row > .chip {
-    grid-area: pub;
-    justify-self: end;
-  }
-  .row > .stat {
-    grid-area: state;
-    align-self: start;
-    width: auto;
-    text-align: right;
-  }
-  .row > .actions {
-    grid-area: act;
-    justify-self: end;
-  }
+.row.boot .muted {
+  margin-top: 2px;
 }
 </style>

@@ -512,6 +512,36 @@ a:hover {
   color-scheme: inherit;
 }
 
+.tf textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  padding: 2px 0 0;
+  border: none;
+  outline: none;
+  background: none;
+  resize: vertical;
+  color: var(--on-surface);
+  font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.tf .hint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--on-sv);
+}
+/* Inside a card the field goes one surface step up, as in dialogs */
+.card .tf {
+  background: var(--schh);
+}
+
+/* A loader waiting in place of a page's content: centered, with room around it */
+.loading-block {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  padding: 36px 0;
+}
+
 /* Apparition douce d'un élément qui arrive (résultats en flux, sections) */
 @keyframes rise {
   from {
