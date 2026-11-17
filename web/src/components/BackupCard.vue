@@ -410,9 +410,9 @@ function saveSchedule() {
         panel comes back with the apps, devices and settings of the archive. The files it replaces are kept next to the database. Passkeys only
         keep working on the domain they were registered on.
       </p>
-      <label class="stack" style="margin-top: 14px">
-        <span class="small">Passphrase of the archive</span>
-        <input v-model="restorePass" class="area one" type="password" autocomplete="current-password" />
+      <label class="tf restore-pass">
+        <span class="lbl">Passphrase of the archive</span>
+        <input v-model="restorePass" type="password" autocomplete="current-password" />
       </label>
       <template #actions>
         <button class="btn btn-text st" type="button" @click="restoreOpen = false">Cancel</button>
@@ -470,6 +470,9 @@ function saveSchedule() {
 }
 .schedule .folder {
   grid-column: 1 / -1;
+}
+.restore-pass {
+  margin-top: 14px;
 }
 .unit {
   display: flex;

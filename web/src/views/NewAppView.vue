@@ -422,7 +422,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
               <div>Versions kept for rollback</div>
               <div class="muted small">Older images are removed after each deploy</div>
             </div>
-            <div class="ctl"><input v-model.number="keep" class="num" inputmode="numeric" aria-label="Versions kept" /></div>
+            <label class="tf ctl kept"><span class="lbl">Kept</span><input v-model.number="keep" inputmode="numeric" /></label>
           </div>
           <div class="actions">
             <button class="btn btn-text st" type="button" @click="step = 1">Back</button>
@@ -471,6 +471,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
 </template>
 
 <style scoped>
+.tf.kept {
+  flex: none;
+  width: 88px;
+  align-items: stretch;
+  justify-content: center;
+}
 .steps {
   list-style: none;
   margin: 0;
@@ -693,16 +699,6 @@ code {
 }
 .build-sel {
   min-width: 230px;
-}
-.num {
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 20px;
-  border: 1px solid var(--outline);
-  background: var(--sc);
-  color: var(--on-surface);
-  width: 100%;
-  text-align: center;
 }
 .group {
   display: flex;
