@@ -837,6 +837,13 @@ onMounted(async () => {
 .dev {
   padding-left: 8px;
 }
+/* The name first, "This device" after it, on the next line when there's no room */
+.dev .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
 .edit-form {
   display: flex;
   flex-direction: column;

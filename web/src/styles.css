@@ -565,8 +565,10 @@ a:hover {
 }
 /* Cartes de résultats, d'éléments de voyage, de lignes de tableau : elles montent en place à leur
    arrivée (une seule fois : un nouveau tri déplace l'élément sans rejouer l'animation) */
+/* backwards, not both: once risen the row keeps no animation, so it is no layer of its own and
+   a menu opened in a row above stays above it */
 .rise-in {
-  animation: rise 0.32s var(--ease-decel) both;
+  animation: rise 0.32s var(--ease-decel) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .rise-in {

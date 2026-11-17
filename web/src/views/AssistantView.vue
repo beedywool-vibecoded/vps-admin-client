@@ -923,6 +923,13 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 4px;
 }
+.conv,
+.conv-link {
+  min-width: 0;
+}
+.conv-link > .ellipsis {
+  display: block;
+}
 .conv-sub {
   display: flex;
   align-items: center;
@@ -1013,6 +1020,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .bubble {
+  overflow-wrap: anywhere;
   padding: 12px 16px;
   font-size: 15px;
   line-height: 1.6;
@@ -1257,8 +1265,14 @@ onBeforeUnmount(() => {
   .assistant.show-chat .side {
     display: none;
   }
+  /* The column never grows past the screen: long titles are cut, not the page widened */
+  .assistant {
+    width: 100%;
+    min-width: 0;
+  }
   .side {
     flex: 1;
+    min-width: 0;
     border-right: none;
     padding: 0;
     overflow: visible;
