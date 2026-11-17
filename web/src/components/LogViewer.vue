@@ -2,6 +2,7 @@
 // Log dialog for a service or a container, with refresh and follow.
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import M3Dialog from './M3Dialog.vue'
+import Icon from './Icon.vue'
 import M3Switch from './M3Switch.vue'
 import ShapeLoader from './ShapeLoader.vue'
 import { toastError } from '@/lib/ui'
@@ -49,7 +50,7 @@ onBeforeUnmount(() => clearInterval(timer))
   <M3Dialog v-model="open" :title="title" wide>
     <template #header>
       <label class="follow small muted">Follow <M3Switch v-model="follow" label="Follow new lines" /></label>
-      <button class="btn btn-tonal st" type="button" :disabled="loading" @click="refresh">Refresh</button>
+      <button class="icon-btn st" type="button" aria-label="Refresh" v-tip="'Refresh'" :disabled="loading" @click="refresh"><Icon name="restart" /></button>
     </template>
     <pre v-if="text" ref="pre" class="logs">{{ text }}</pre>
     <div v-else class="logs logs-empty" aria-busy="true"><ShapeLoader :label="`Loading ${title}`" /></div>
@@ -79,5 +80,14 @@ onBeforeUnmount(() => clearInterval(timer))
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
+}
+/* Phone: the dialog is full screen, the logs take all of it */
+@media (max-width: 760px) {
+  .logs {
+    height: calc(100dvh - 110px);
+    max-height: none;
+    padding: 12px;
+    font-size: 12px;
+  }
 }
 </style>

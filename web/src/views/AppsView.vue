@@ -85,7 +85,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <RouterLink to="/apps/new" class="btn btn-filled btn-lg st"><Icon name="plus" :size="20" /> New app</RouterLink>
     </div>
 
-    <section v-if="gh && !gh.connected" class="card connect">
+    <section v-if="gh && !gh.connected" class="card connect" :class="{ later: apps.length }">
       <div class="card-head"><Icon name="github" /><h2>Deploy from GitHub</h2></div>
       <div>
         <p class="muted">
@@ -116,7 +116,7 @@ onBeforeUnmount(() => clearInterval(timer))
       <button class="btn btn-text st" type="button" @click="disconnect">Disconnect</button>
     </section>
 
-    <p v-if="gh && !gh.domains" class="muted small">
+    <p v-if="gh && !gh.domains" class="muted small" :class="{ later: apps.length }">
       No reverse proxy (Caddy or nginx) was set up by the installer, so apps get no public domain. They can still be served on Tailscale or stay on 127.0.0.1.
     </p>
 
@@ -155,6 +155,10 @@ onBeforeUnmount(() => clearInterval(timer))
 .folder-chip {
   gap: 4px;
   font-weight: 400;
+}
+/* With apps already there, they come first and the invitation to connect GitHub after them */
+.later {
+  order: 5;
 }
 .connect {
   display: flex;

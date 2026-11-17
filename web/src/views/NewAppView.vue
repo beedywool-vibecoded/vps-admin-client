@@ -509,7 +509,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
   cursor: default;
 }
 /* Inactive steps show only their number */
-.lbl {
+.steps .lbl {
   max-width: 0;
   margin-left: 0;
   overflow: hidden;
@@ -618,6 +618,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', fitCard))
 }
 .url-hint {
   margin: 0;
+}
+/* Long example URLs wrap instead of running out of the card */
+code {
+  overflow-wrap: anywhere;
 }
 .filters {
   display: flex;

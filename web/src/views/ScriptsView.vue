@@ -155,13 +155,13 @@ onBeforeUnmount(() => closeStream?.())
                 <span v-if="s.missing" class="chip bad-chip">file missing</span>
                 <span v-else-if="!s.executable" class="chip bad-chip">not executable</span>
               </div>
-              <code class="target plain">{{ s.target }}</code>
+              <code class="target plain" v-tip="s.target">{{ `\u200e${s.target}` }}</code>
               <div v-if="s.dir" class="muted small folder">Shown with the containers of <code class="plain">{{ s.dir }}</code></div>
             </div>
           </div>
           <div class="actions">
-            <label class="tf args"><span class="lbl">{{ `Arguments for ${s.name}` }}</span>
-              <input v-model="args[s.name]" placeholder="Arguments (optional)" :aria-label="`Arguments for ${s.name}`" spellcheck="false" @keydown.enter="run(s)" />
+            <label class="tf args"><span class="lbl">Arguments</span>
+              <input v-model="args[s.name]" placeholder="Optional" :aria-label="`Arguments for ${s.name}`" spellcheck="false" @keydown.enter="run(s)" />
             </label>
             <button v-if="s.running" class="btn btn-outlined st" type="button" @click="follow(s)">Output</button>
             <button v-if="s.running" class="btn btn-danger st" type="button" @click="stop(s)"><Icon name="stop" :size="16" /> Stop</button>
@@ -174,7 +174,7 @@ onBeforeUnmount(() => closeStream?.())
       </div>
 
       <div class="side">
-        <section class="card out">
+        <section class="card out" :class="{ idle: !shown }">
           <div class="card-head">
             <h2>{{ shown?.title ?? 'Output' }}</h2>
             <span v-if="shown?.live" class="chip run-chip">live</span>
@@ -276,12 +276,17 @@ onBeforeUnmount(() => closeStream?.())
   width: 32px;
   height: 32px;
 }
+/* The end of the path matters (the file name): one line, cut at the start */
 .target {
   display: block;
   margin-top: 4px;
   font-size: 12px;
   color: var(--on-sv);
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
 }
 .folder {
   margin-top: 4px;
@@ -345,5 +350,21 @@ onBeforeUnmount(() => closeStream?.())
   color: var(--on-surface);
   text-align: left;
   font-size: 14px;
+}
+/* Phone: the output shows once something runs or a run is picked from the history */
+@media (max-width: 760px) {
+  .out.idle {
+    display: none;
+  }
+  .output {
+    height: 50dvh;
+  }
+  .args {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .actions {
+    flex-wrap: nowrap;
+  }
 }
 </style>
