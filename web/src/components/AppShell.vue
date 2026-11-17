@@ -20,6 +20,8 @@ import { online } from '@/lib/online'
 import { current } from '@/lib/servers'
 import ServerSwitcher from './ServerSwitcher.vue'
 
+// Inside the Launcher (or any frame) its own bar already names the app: no title here
+const framed = typeof window !== 'undefined' && window.self !== window.top
 const route = useRoute()
 
 const NAV: { to: string; label: string; icon: IconName; mobile: boolean }[] = [
@@ -153,7 +155,7 @@ onBeforeUnmount(() => {
 
     <div class="main-col">
       <header class="topbar">
-        <span class="brand">VPS ADMIN</span>
+        <span v-if="!framed" class="brand">VPS ADMIN</span>
         <span v-if="!online" class="offline-dot" role="img" aria-label="Offline" v-tip="'Offline'"><Icon name="offline" :size="22" filled /></span>
         <ServerSwitcher :live="live && online" :label="current?.name ?? session.host?.hostname ?? 'Connecting…'" />
         <span v-if="session.host && session.snapshot" class="chip os">
