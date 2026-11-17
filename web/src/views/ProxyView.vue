@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { computed, onMounted, ref } from 'vue'
+import { phone } from '@/lib/media'
+import M3Menu, { type MenuItem } from '@/components/M3Menu.vue'
 import Icon from '@/components/Icon.vue'
 import ShapeLoader from '@/components/ShapeLoader.vue'
 import { api, type ProxyReport, type ProxySite } from '@/lib/api'
@@ -9,6 +12,7 @@ const rep = ref<ProxyReport | null>(null)
 const loading = ref(true)
 const query = ref('')
 
+const router = useRouter()
 const sites = computed(() => rep.value?.sites ?? [])
 const engine = computed(() => (rep.value?.engine === 'caddy' ? 'Caddy' : rep.value?.engine === 'nginx' ? 'nginx' : ''))
 // Names, not rows: a name served by two sites is still one domain.
@@ -42,6 +46,25 @@ const canDrag = computed(() => !query.value.trim())
 
 // App URLs are paused through the app. Other sites are paused in their file: a snippet
 // is moved aside, a shared Caddyfile block is commented out.
+// Every action of a site, named, in its menu (Move up and down where dragging can't work)
+function menuFor(s: ProxySite, i: number): MenuItem[] {
+  const name = s.domains[0] ?? s.file
+  const items: MenuItem[] = []
+  if (!s.paused && s.domains.length) items.push({ label: 'Open the site', icon: 'external', run: () => void window.open(url(s), '_blank', 'noopener') })
+  if (s.id) items.push({ label: `Open app ${s.id}`, icon: 'apps', run: () => void router.push(`/apps/${s.id}`) })
+  items.push({ label: s.paused ? 'Turn back on' : 'Pause', icon: s.paused ? 'play' : 'pause', disabled: busy.value === siteKey(s), run: () => void togglePause(s) })
+  if (engine.value === 'nginx' && s.scheme === 'http' && !s.paused && s.domains.length)
+    items.push({ label: 'Add HTTPS with certbot', icon: 'lock', disabled: busy.value === siteKey(s), run: () => void addHTTPS(s) })
+  if (canDrag.value) {
+    items.push({ label: 'Move up', icon: 'chevronUp', disabled: i === 0, run: () => void move(i, -1) })
+    items.push({ label: 'Move down', icon: 'chevron', disabled: i === shown.value.length - 1, run: () => void move(i, 1) })
+  }
+  items.push({ label: `Delete ${name}`, icon: 'trash', danger: true, disabled: busy.value === siteKey(s), run: () => void removeSite(s) })
+  return items
+}
+// The file, relative to the proxy's folder: "conf.d/lock.caddy"
+const relFile = (s: ProxySite) => (rep.value?.root && s.file.startsWith(`${rep.value.root}/`) ? s.file.slice(rep.value.root.length + 1) : s.file)
+
 async function togglePause(s: ProxySite) {
   busy.value = siteKey(s)
   const name = s.domains[0]
@@ -163,25 +186,19 @@ onMounted(async () => {
     </section>
 
     <template v-else>
-      <div class="head">
-        <span class="chip chip-outline">{{ engine }}</span>
-        <code class="muted small">{{ rep.root }}</code>
-        <span class="muted small">{{ domains }} {{ domains === 1 ? 'domain' : 'domains' }}</span>
-      </div>
-
-      <p v-if="sites.length" class="hint muted small">
-        Drag a row to set the order. Pausing a site takes its domain out of {{ engine }} and keeps everything else
-        running; the row stays here so it can be turned back on. Deleting one removes it from the proxy configuration.
+      <p class="hint muted small">
+        <span class="ellipsis root">{{ engine }} · {{ domains }} {{ domains === 1 ? 'domain' : 'domains' }} · <code class="plain">{{ rep.root }}</code></span>
+        <span v-if="sites.length">Pausing a site takes its domain out of {{ engine }}; the app keeps running.</span>
       </p>
 
-      <section class="card">
-        <p v-if="!shown.length" class="muted">{{ sites.length ? 'No domain matches.' : 'The proxy serves no site yet.' }}</p>
+      <section class="card list">
+        <p v-if="!shown.length" class="muted empty">{{ sites.length ? 'No domain matches.' : 'The proxy serves no site yet.' }}</p>
         <div
           v-for="(s, i) in shown"
           :key="key(s)"
-          class="row site"
+          class="site"
           :class="{ paused: s.paused, over: dragTo === i && dragFrom !== null && dragFrom !== i }"
-          :draggable="canDrag"
+          :draggable="canDrag && !phone"
           @dragstart="dragStart(i)"
           @dragover.prevent="dragTo = i"
           @dragleave="dragTo = null"
@@ -190,69 +207,36 @@ onMounted(async () => {
         >
           <button
             v-if="canDrag"
-            class="grip st"
+            class="icon-btn st grip"
             type="button"
             :aria-label="`Reorder ${s.domains[0] ?? s.file}`"
             v-tip="'Drag, or use the up and down arrows'"
             @keydown.up.prevent="move(i, -1)"
             @keydown.down.prevent="move(i, 1)"
           >
-            <span aria-hidden="true">⠿</span>
+            <Icon name="drag" :size="20" />
           </button>
           <div class="grow">
-            <div class="names">
-              <a v-if="!s.paused" :href="url(s)" target="_blank" rel="noopener" class="dom">
-                {{ s.domains[0] }}<Icon name="external" :size="15" />
-              </a>
-              <span v-else class="dom paused-dom">{{ s.domains[0] ?? s.file }}</span>
-              <span v-for="d in s.domains.slice(1)" :key="d" class="muted small">{{ d }}</span>
+            <a v-if="!s.paused" :href="url(s)" target="_blank" rel="noopener" class="dom ellipsis">{{ s.domains[0] }}</a>
+            <span v-else class="dom ellipsis paused-dom">{{ s.domains[0] ?? s.file }}</span>
+            <div class="muted small ellipsis">
+              {{ s.target ? `→ ${s.target}` : 'No upstream' }} ·
+              {{ s.id ? `App ${s.id}` : s.managed ? 'Left over' : 'By hand' }} ·
+              <span v-tip="s.file">{{ relFile(s) }}</span>
             </div>
-            <div class="muted small ellipsis file">{{ s.file }}</div>
+            <div v-if="s.domains.length > 1" class="muted small ellipsis">Also {{ s.domains.slice(1).join(', ') }}</div>
+            <div v-if="s.paused || s.vpnOnly || s.scheme === 'http' || s.domains.some((d) => shared.has(d))" class="flags">
+              <span v-if="s.paused" class="chip chip-outline warn">Paused</span>
+              <span v-if="s.vpnOnly" class="chip chip-outline">VPN only</span>
+              <span v-if="s.scheme === 'http'" class="chip chip-outline warn">No HTTPS</span>
+              <span
+                v-if="s.domains.some((d) => shared.has(d))"
+                class="chip chip-outline warn"
+                v-tip="'Another site in this list answers the same name: a deploy on either would fail on a domain already used'"
+              >Also elsewhere</span>
+            </div>
           </div>
-          <span v-if="s.target" class="chip target">{{ s.target }}</span>
-          <span v-else class="chip chip-outline">no upstream</span>
-          <span v-if="s.vpnOnly" class="chip chip-outline">VPN only</span>
-          <span v-if="s.scheme === 'http'" class="chip chip-outline warn">no HTTPS</span>
-          <span
-            v-if="s.domains.some((d) => shared.has(d))"
-            class="chip chip-outline warn"
-            v-tip="'Another site in this list answers the same name: a deploy on either would fail on a domain already used'"
-          >also elsewhere</span>
-          <span v-if="s.paused" class="chip chip-outline warn">paused</span>
-          <RouterLink v-if="s.id" :to="`/apps/${s.id}`" class="chip">App {{ s.id }}</RouterLink>
-          <span v-else-if="s.managed" class="chip chip-outline">left over</span>
-          <span v-else class="chip chip-outline">by hand</span>
-          <button
-            class="icon-btn st"
-            type="button"
-            :aria-label="s.paused ? `Turn ${s.domains[0] ?? s.file} back on` : `Pause ${s.domains[0] ?? s.file}`"
-            v-tip="s.paused ? 'Turn this URL back on' : s.id ? 'Pause this URL, the app keeps running' : 'Pause this site'",
-            :disabled="busy === siteKey(s)"
-            @click="togglePause(s)"
-          >
-            <Icon :name="s.paused ? 'play' : 'stop'" :size="18" />
-          </button>
-          <button
-            v-if="engine === 'nginx' && s.scheme === 'http' && !s.paused && s.domains.length"
-            class="icon-btn st"
-            type="button"
-            :aria-label="`Get a certificate for ${s.domains[0]}`"
-            v-tip="'Add HTTPS with certbot'"
-            :disabled="busy === siteKey(s)"
-            @click="addHTTPS(s)"
-          >
-            <Icon name="lock" :size="18" />
-          </button>
-          <button
-            class="icon-btn st"
-            type="button"
-            :aria-label="`Delete the site ${s.domains[0] ?? s.file}`"
-            v-tip="'Delete this site file'"
-            :disabled="busy === siteKey(s)"
-            @click="removeSite(s)"
-          >
-            <Icon name="trash" :size="18" />
-          </button>
+          <M3Menu :items="menuFor(s, i)" :label="`Actions for ${s.domains[0] ?? s.file}`" />
         </div>
       </section>
 
@@ -269,24 +253,44 @@ onMounted(async () => {
 
 <style scoped>
 .search {
-  width: min(360px, 100%);
+  width: min(380px, 100%);
 }
-.head {
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.root code {
+  font-size: 12px;
+}
+.list {
+  padding: 6px 8px 6px 12px;
+}
+.empty {
+  margin: 14px 8px;
+}
+/* One site: handle, domain and its summary, flags, menu */
+.site {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 72px;
+  padding: 10px 0;
+  border-radius: 14px;
+  transition: background 0.2s var(--ease);
 }
-.names {
+.site + .site {
+  border-top: 1px solid var(--sch);
+}
+.site .grow {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
 }
 .dom {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: 16px;
   font-weight: 500;
   color: var(--primary);
@@ -297,53 +301,39 @@ onMounted(async () => {
 }
 .paused-dom,
 .paused-dom:hover {
-  text-decoration: none;
   color: var(--on-sv);
+  text-decoration: line-through;
 }
-.file {
-  margin-top: 2px;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 12px;
-}
-.target {
-  font-family: var(--mono, ui-monospace, monospace);
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
 }
 .warn {
-  border-color: var(--warn);
   color: var(--warn);
+  border-color: currentColor;
 }
 .line {
   display: block;
-  font-family: var(--mono, ui-monospace, monospace);
-  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
-.hint {
-  margin: 0;
-}
-.site.paused {
-  opacity: 0.62;
-}
-.site.over {
-  box-shadow: inset 0 2px 0 var(--primary);
-}
-.grip {
-  width: 28px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--on-surface-variant);
-  font-size: 18px;
-  line-height: 1;
-  letter-spacing: -2px;
-  cursor: grab;
+.site.paused .grow {
   opacity: 0.7;
 }
-.grip:hover,
-.grip:focus-visible {
-  opacity: 1;
-  color: var(--primary);
+.site.over {
+  background: var(--sch);
 }
-.site[draggable='true'] {
-  cursor: default;
+.grip {
+  cursor: grab;
+}
+/* Touch screens reorder from the menu (Move up, Move down) */
+@media (max-width: 760px) {
+  .grip {
+    display: none;
+  }
+  .list {
+    padding-left: 16px;
+  }
 }
 </style>
