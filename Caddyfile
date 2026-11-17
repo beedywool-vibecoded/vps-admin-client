@@ -7,8 +7,12 @@
 		# The client calls the paired servers on their own origins (https), with their device token.
 		# Shown in the Launcher's frame only when LAUNCHER_ORIGIN names it (else only by itself).
 		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' {$LAUNCHER_ORIGIN:'self'}"
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	}
+	# The app lock's biometric unlock is a passkey: allowed in the Launcher's frame too, when set
+	@direct expression `{env.LAUNCHER_ORIGIN} == ""`
+	@framed expression `{env.LAUNCHER_ORIGIN} != ""`
+	header @direct Permissions-Policy "camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+	header @framed Permissions-Policy "camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self \"{env.LAUNCHER_ORIGIN}\"), publickey-credentials-create=(self \"{env.LAUNCHER_ORIGIN}\")"
 	@noCache path / /index.html /sw.js /manifest.webmanifest
 	header @noCache Cache-Control "no-cache"
 	@hashed path /assets/*
