@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { afterPageLeave } from './lib/pageLeave'
 import { servers } from './lib/servers'
+import { reloadOnStaleChunks } from './lib/staleChunks'
 
 // The panel's pages, for the current server; /add pairs a new one. meta.bare: no shell around it.
 export const router = createRouter({
@@ -29,3 +30,5 @@ export const router = createRouter({
 
 // No server yet: everything leads to pairing (settings stay reachable for the theme and app lock)
 router.beforeEach((to) => (!servers.list.length && to.name !== 'add' && to.name !== 'settings' ? { name: 'add' } : true))
+
+reloadOnStaleChunks(router)

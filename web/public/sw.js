@@ -12,19 +12,53 @@ const PRIVATE = `${APP}-private-v1`
 // Answers worth reading offline: the account and the lists a page shows
 const OFFLINE_API = /^\/api\/(system|apps|services|docker\/containers|proxy|scripts|update|backup|alerts)$/
 
-// The page and every build file it loads (scripts, styles, and the fonts those styles use)
+// A build file's name: name-HASH.ext, referenced as /assets/x, "assets/x" (lazy pages listed in the
+// main script) or ./x (one build file importing another)
+const REF = /(?:\/assets\/|["'`(]assets\/|\.\/)([\w-]+-[\w-]{8}\.(?:js|css|woff2?|svg|png|webp|jpg))/g
+const refs = (text) => [...text.matchAll(REF)].map((m) => m[1])
+
+// The page and every build file of this version: its scripts and styles, the fonts they use, and
+// the code of every page, opened or not. A page left open while a new version is deployed can
+// then still open its other pages (the server only has the new files), and every page works
+// offline. The list is kept to drop the files of older versions once this one is active.
 async function precache() {
   const c = await caches.open(SHELL)
   await c.addAll(['/manifest.webmanifest', '/favicon.svg', '/fonts/google-sans-flex-latin.woff2', '/fonts/google-sans-flex-latin-ext.woff2'])
   const page = await fetch('/', { cache: 'no-cache' })
   if (!page.ok) return
   await c.put('/', page.clone())
-  const assets = new Set((await page.text()).match(/\/assets\/[\w.-]+/g) ?? [])
-  for (const css of [...assets].filter((a) => a.endsWith('.css'))) {
-    const res = await fetch(css)
-    if (res.ok) for (const a of (await res.clone().text()).match(/\/assets\/[\w.-]+/g) ?? []) assets.add(a)
+  const seen = new Set(refs(await page.text()))
+  let wave = [...seen]
+  while (wave.length) {
+    const next = []
+    await Promise.all(
+      wave.map(async (name) => {
+        const res = await fetch(`/assets/${name}`).catch(() => null)
+        if (!res?.ok) return
+        await c.put(`/assets/${name}`, res.clone())
+        if (!/\.(js|css)$/.test(name)) return
+        for (const n of refs(await res.text())) {
+          if (seen.has(n)) continue
+          seen.add(n)
+          next.push(n)
+        }
+      }),
+    )
+    wave = next
   }
-  await c.addAll([...assets])
+  await c.put('/assets.json', new Response(JSON.stringify([...seen])))
+}
+
+// Build files of older versions: nothing uses them once this version is active
+async function prune() {
+  const c = await caches.open(SHELL)
+  const list = await c.match('/assets.json')
+  if (!list) return
+  const keep = new Set((await list.json()).map((n) => `/assets/${n}`))
+  for (const req of await c.keys()) {
+    const path = new URL(req.url).pathname
+    if (path.startsWith('/assets/') && !keep.has(path)) await c.delete(req)
+  }
 }
 
 self.addEventListener('install', (e) => {
@@ -42,6 +76,7 @@ self.addEventListener('activate', (e) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith(`${APP}-shell-`) && k !== SHELL).map((k) => caches.delete(k))))
+      .then(prune)
       .then(() => self.clients.claim()),
   )
 })
