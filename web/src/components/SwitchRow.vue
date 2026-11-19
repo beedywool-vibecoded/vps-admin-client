@@ -25,7 +25,8 @@ defineProps<{ label: string; hint?: string; icon?: IconName; disabled?: boolean 
   gap: 14px;
   min-height: 64px;
   padding: 8px 14px;
-  border-radius: 16px;
+  /* Corners come from a .linked list around it; alone, a 16 px row */
+  border-radius: var(--row-radius, 16px);
   background: var(--sch);
   color: var(--on-sv);
   cursor: pointer;

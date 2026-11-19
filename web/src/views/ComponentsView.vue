@@ -148,7 +148,7 @@ async function ask() {
         <section class="card" data-ref="switches">
           <div class="card-head"><Icon name="check" /><h2>Switches</h2></div>
           <p class="muted small rule">An option is a row with a switch: the whole row toggles it. A bare switch only in a dense row of its own.</p>
-          <div class="stack">
+          <div class="linked">
             <SwitchRow v-model="sw1" icon="bell" label="Notifications" hint="The whole row is the target" />
             <SwitchRow v-model="sw2" icon="lock" label="App lock" hint="Off here" />
           </div>
