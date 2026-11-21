@@ -32,6 +32,8 @@ tokens and the settings live on the phone (localStorage), and the container only
 - Use a browser control where a component exists: `<select>` (→ `M3Select`), `confirm()`
   (→ `confirmDelete`), `title=` tooltips (→ `v-tip`), `<details>` (→ `M3Expand`), alerts
   (→ `toast`).
+- Show a tooltip on a touch screen: `v-tip` appears on mouse hover and keyboard focus only, never
+  after a tap (`lib/tooltip.ts`); don't add another way to show it.
 - Draw an icon in code or use an emoji: add the name to `components/Icon.vue` and run
   `sh tools/build-icons.sh`.
 - Show offline as a pill or a banner: the red `cloud_off` icon in the top bar; a page showing a
