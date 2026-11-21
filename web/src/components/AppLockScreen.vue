@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 async function forgot() {
   const ok = await confirmDelete(
     'the PIN and every server',
-    'The PIN is the only key to the servers saved here, so they go with it: their tokens are erased from this phone. Pair them again with new codes from sudo vps-admin pair.',
+    'This erases the saved servers from this phone. Pair them again afterwards.',
     'Erase',
   )
   if (!ok) return

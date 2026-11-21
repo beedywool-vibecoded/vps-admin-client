@@ -102,7 +102,7 @@ export async function checkForUpdate(): Promise<void> {
     updateAvailable.value = Boolean(reg.waiting)
     updateMessage.value = updateAvailable.value ? 'Update ready.' : 'You already have the latest version.'
   } catch {
-    updateMessage.value = 'Check failed. Check your connection and try again.'
+    updateMessage.value = 'Check failed. Check your connection.'
   } finally {
     updateChecking.value = false
   }

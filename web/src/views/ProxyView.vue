@@ -188,7 +188,7 @@ onMounted(async () => {
     <template v-else>
       <p class="hint muted small">
         <span class="ellipsis root">{{ engine }} · {{ domains }} {{ domains === 1 ? 'domain' : 'domains' }} · <code class="plain">{{ rep.root }}</code></span>
-        <span v-if="sites.length">Pausing a site takes its domain out of {{ engine }}; the app keeps running.</span>
+        <span v-if="sites.length">Pausing removes the domain; the app keeps running.</span>
       </p>
 
       <section class="card list">
@@ -245,7 +245,7 @@ onMounted(async () => {
       <section v-if="rep.unreadable.length" class="card">
         <h2>Some files could not be read</h2>
         <p class="muted small">
-          The agent runs as its own user, so a configuration file it cannot open is left out of this list.
+          Files the agent can’t read are left out.
         </p>
         <code v-for="f in rep.unreadable" :key="f" class="muted small line">{{ f }}</code>
       </section>

@@ -59,7 +59,7 @@ const options = computed(() => {
       icon: 'lock' as const,
       title: 'VPN only',
       short: 'VPN',
-      sub: 'The domain answers only to the networks you list (WireGuard, ZeroTier, an office)',
+      sub: 'Only the networks you list can reach it',
       disabled: !!setup.value && !setup.value.sites,
     },
     {

@@ -54,7 +54,7 @@ async function setBiometrics(on: boolean) {
     <div class="setting col">
       <div>
         <div>Lock after</div>
-        <div class="muted small">Time in the background before the PIN is asked again</div>
+        <div class="muted small">Time away before the PIN is asked</div>
       </div>
       <div class="segmented" role="radiogroup" aria-label="Lock after">
         <button
@@ -77,7 +77,7 @@ async function setBiometrics(on: boolean) {
       <Icon name="fingerprint" :size="22" />
       <span class="grow">
         <span class="t">Unlock with biometrics</span>
-        <span class="muted small">Fingerprint, face or the screen lock of this device, checked on the device only</span>
+        <span class="muted small">Fingerprint, face or screen lock</span>
       </span>
       <M3Switch :model-value="appLock.biometrics" label="Unlock with biometrics" :disabled="!appLock.enabled" @update:model-value="setBiometrics" />
     </label>

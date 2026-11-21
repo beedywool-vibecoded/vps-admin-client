@@ -44,7 +44,7 @@ function saveRename() {
   renaming.value = null
 }
 async function forget(s: Server) {
-  if (!(await confirmDelete(s.name, 'Its token is deleted from this phone. The server keeps this phone in its devices until an admin removes it there.', 'Remove'))) return
+  if (!(await confirmDelete(s.name, 'Its token is deleted from this phone.', 'Remove'))) return
   removeServer(s.id)
   toast(`${s.name} removed`)
   if (!servers.list.length) void router.replace('/add')
@@ -73,7 +73,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
       <div class="col">
 <section class="card">
           <div class="card-head"><Icon name="palette" /><h2>Appearance</h2></div>
-          <p v-if="external" class="ext-note small" role="status">Controlled by an external source: the Launcher's theme. To use these settings here, turn off “Share my theme with apps” in the Launcher's settings.</p>
+          <p v-if="external" class="ext-note small" role="status">Set by the Launcher. Turn off “Share my theme with apps” there to change it here.</p>
           <div class="setting">
             <div class="grow">
               <div>Theme</div>
@@ -97,7 +97,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
           <div class="setting col">
             <div>
               <div>Seed color</div>
-              <div class="muted small">The whole palette is generated from it, like Material You on Android</div>
+              <div class="muted small">The whole palette comes from it, like Material You</div>
             </div>
             <div :inert="Boolean(external)" :class="{ 'ext-off': external }" class="seeds" role="radiogroup" aria-label="Seed color">
               <button
@@ -121,7 +121,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
 
         <section class="card">
           <div class="card-head"><Icon name="server" /><h2>Servers</h2><RouterLink to="/add" class="btn btn-tonal st"><Icon name="plus" :size="18" /> Add a server</RouterLink></div>
-          <p class="muted small note">Kept on this phone only, each with its own device token. Turn the app lock on below to keep them behind a PIN.</p>
+          <p class="muted small note">Kept on this phone only. The app lock keeps them behind a PIN.</p>
           <div v-for="(s, i) in servers.list" :key="s.id" class="setting srv rise-in">
             <span class="dot" :class="{ on: s.id === current?.id }" aria-hidden="true" />
             <div class="grow">

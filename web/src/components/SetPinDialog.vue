@@ -42,7 +42,7 @@ async function save() {
 <template>
   <M3Dialog v-model="open" :title="change ? 'Change PIN' : 'Set a PIN'">
     <form id="pin" class="form" @submit.prevent="save">
-      <p class="muted small note">4 to 8 digits. It stays on this device and only hides the app from someone else picking it up.</p>
+      <p class="muted small note">4 to 8 digits, kept on this device only.</p>
       <label class="tf">
         <span class="lbl">PIN</span>
         <input :value="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required @input="pin = digits(($event.target as HTMLInputElement).value)" />
