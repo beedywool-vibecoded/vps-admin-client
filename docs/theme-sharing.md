@@ -9,11 +9,11 @@ gets a message and keeps its own theme.
 
 Messages are plain objects sent with `postMessage`.
 
-| From | Message | When |
-| --- | --- | --- |
-| App → launcher | `{ type: 'launcher:hello', v: 1, notifications?: '/settings' }` | Once at start, only when the app is in a frame (`window.parent !== window`). `notifications`: the app's own path where notifications are turned on, for apps that send them |
-| Launcher → app | `{ type: 'launcher:theme', v: 1, shared: true, seed: '#386A20', mode: 'system' \| 'light' \| 'dark' }` | In answer to hello, and again whenever the seed, the mode or the setting changes |
-| Launcher → app | `{ type: 'launcher:theme', v: 1, shared: false }` | Sharing turned off: the app uses its own settings |
+| From           | Message                                                                                                | When                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App → launcher | `{ type: 'launcher:hello', v: 1, notifications?: '/settings' }`                                        | Once at start, only when the app is in a frame (`window.parent !== window`). `notifications`: the app's own path where notifications are turned on, for apps that send them |
+| Launcher → app | `{ type: 'launcher:theme', v: 1, shared: true, seed: '#386A20', mode: 'system' \| 'light' \| 'dark' }` | In answer to hello, and again whenever the seed, the mode or the setting changes                                                                                            |
+| Launcher → app | `{ type: 'launcher:theme', v: 1, shared: false }`                                                      | Sharing turned off: the app uses its own settings                                                                                                                           |
 
 `mode` is the launcher's choice as is: with `system`, the app follows the device like the
 launcher does.

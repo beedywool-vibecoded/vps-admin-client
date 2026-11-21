@@ -3,13 +3,13 @@
 </script>
 
 <template>
-  <div class="sections"><slot /></div>
+    <div class="sections"><slot /></div>
 </template>
 
 <style scoped>
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 </style>

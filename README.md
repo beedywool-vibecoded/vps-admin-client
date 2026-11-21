@@ -90,6 +90,7 @@
 <td width="50%" valign="top">
 
 **Plusieurs serveurs**
+
 - Appairage avec le code de `sudo vps-admin pair`, ton nom et celui de l'appareil
 - Menu des serveurs dans la barre du haut, point vert quand le serveur répond en direct
 - Renommer, réordonner, retirer ; appairer à nouveau remplace le jeton
@@ -99,6 +100,7 @@
 <td width="50%" valign="top">
 
 **Tout le panel**
+
 - Vue d'ensemble en direct, graphique d'utilisation, alertes
 - Apps : déploiements GitHub, journaux, variables, builds, domaines
 - Assistant IA avec approbation de chaque action
@@ -110,6 +112,7 @@
 <td valign="top">
 
 **Hors ligne**
+
 - Les dernières réponses de chaque serveur sont gardées, séparément
 - Icône `cloud_off` rouge dans la barre du haut, et une note rouge sur la page
 
@@ -117,6 +120,7 @@
 <td valign="top">
 
 **Material 3 Expressive**
+
 - Material You (couleur de base), thème clair, sombre ou système
 - Formes, ressorts et pliages du [modèle d'app](https://github.com/beedywool-vibecoded/app-template)
 - Thème partagé par le [Launcher](https://github.com/beedywool-vibecoded/launcher)
@@ -168,14 +172,14 @@ sur l'écran d'accueil depuis le navigateur.
 <img src=".github/assets/section-stack-light.svg#gh-light-mode-only" alt="05 | Stack" width="100%">
 <img src=".github/assets/section-stack-dark.svg#gh-dark-mode-only" alt="05 | Stack" width="100%">
 
-| Partie | Choix |
-| --- | --- |
-| Interface | Vue 3, Vue Router, TypeScript, Vite |
-| Design | Material 3 Expressive, Material You (`@material/material-color-utilities`), Material Symbols Rounded |
-| Données | `localStorage` (serveurs, jetons, réglages), service worker (copies hors ligne par serveur) |
-| Temps réel | Server-sent events lus avec `fetch` (pour envoyer le jeton) |
-| Hébergement | Caddy dans Docker, fichiers statiques |
-| Serveurs | [VPS Admin](https://github.com/beedywool-vibecoded/vps-admin) 0.6 ou plus récent |
+| Partie      | Choix                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| Interface   | Vue 3, Vue Router, TypeScript, Vite                                                                  |
+| Design      | Material 3 Expressive, Material You (`@material/material-color-utilities`), Material Symbols Rounded |
+| Données     | `localStorage` (serveurs, jetons, réglages), service worker (copies hors ligne par serveur)          |
+| Temps réel  | Server-sent events lus avec `fetch` (pour envoyer le jeton)                                          |
+| Hébergement | Caddy dans Docker, fichiers statiques                                                                |
+| Serveurs    | [VPS Admin](https://github.com/beedywool-vibecoded/vps-admin) 0.6 ou plus récent                     |
 
 <br>
 

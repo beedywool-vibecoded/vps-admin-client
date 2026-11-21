@@ -2,34 +2,34 @@
 // answer, named after what it is, documented when a field isn't obvious.
 
 export interface SessionUser {
-  sub: string
-  email: string
-  name: string
-  picture: string
-  admin: boolean
+    sub: string;
+    email: string;
+    name: string;
+    picture: string;
+    admin: boolean;
 }
 
 export interface AllowEntry {
-  entry: string
-  addedBy: string
-  added: number
-  note: string
+    entry: string;
+    addedBy: string;
+    added: number;
+    note: string;
 }
 
 export interface AccountRow {
-  sub: string
-  email: string
-  name: string
-  picture: string
-  lastLogin: number
-  admin: boolean
-  allowed: boolean
+    sub: string;
+    email: string;
+    name: string;
+    picture: string;
+    lastLogin: number;
+    admin: boolean;
+    allowed: boolean;
 }
 
 /** The example resource (server/src/routes/items.ts) */
 export interface Item {
-  id: number
-  title: string
-  done: boolean
-  created: number
+    id: number;
+    title: string;
+    done: boolean;
+    created: number;
 }

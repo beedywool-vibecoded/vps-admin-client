@@ -1,18 +1,11 @@
 {
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "compilerOptions": {
-    "noUncheckedIndexedAccess": true,
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "compilerOptions": {
+        "noUncheckedIndexedAccess": true,
+        "paths": {
+            "@/*": ["./src/*"]
+        },
+        "types": ["vite/client"]
     },
-    "types": [
-      "vite/client"
-    ]
-  },
-  "files": [
-    "src/main.ts",
-    "env.d.ts"
-  ]
+    "files": ["src/main.ts", "env.d.ts"]
 }

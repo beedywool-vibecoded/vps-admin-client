@@ -50,9 +50,35 @@ tokens and the settings live on the phone (localStorage), and the container only
   period (design.md §14). Server errors are shown as is.
 - Code comments in English, saying why rather than what. No em dashes.
 
+## Code style
+
+Prettier formats, ESLint checks correctness; the two never fight (`eslint-config-prettier` is
+loaded last). The configs sit at the repo root and cover `web/`, `server/` and `tools/`.
+
+- **Formatting** (`.prettierrc.json`): 4 spaces, no tabs, single quotes, semicolons, 120 columns,
+  ES5 trailing commas, parentheses around every arrow parameter, LF line endings. Objects stay on
+  one line or several the way they were written (`objectWrap: preserve`). Don't format by hand:
+  run `npm run format`.
+- **Not formatted** (`.prettierignore`): dependencies, build output, lockfiles, minified files,
+  `assets/` folders, test `fixtures/`, `server/data/`, `docs/reference/`, and every dot file or folder (`.github`,
+  `.vscode`…).
+- **Lint** (`eslint.config.mjs`): ESLint recommended + typescript-eslint recommended + Vue
+  recommended. Browser and service worker globals in `web/`, Node globals in `server/` and
+  `tools/`, `.cjs` files are CommonJS.
+- Unused variables are errors, except names starting with `_` (an Express error handler's `_next`).
+- No `any`: give the shape a type, even a partial one (see `TokenResponse` in `server/src/auth/sso.ts`).
+- Component names are multi-word (`AppShell`, `M3Select`); `Collapse` and `Icon` are the only
+  exceptions. In templates, attributes follow Vue's order: directives like `v-tip` before
+  `aria-label` and `class`.
+- `no-undef` is off: TypeScript reports undefined names with the real types.
+- Editor: `.vscode/settings.json` formats on save and applies ESLint fixes on save (Prettier and
+  ESLint extensions).
+- Before a commit: `npm run format:check && npm run lint` at the root, both clean.
+
 ## Commands
 
 ```sh
+npm install && npm run format && npm run lint       # at the root: format, then lint everything
 cd web && npm install && npm run dev      # Vite on :5173
 cd web && npm run build && npm test       # vue-tsc + build, then node:test
 docker compose up -d --build              # Caddy on BIND:PORT (.env)

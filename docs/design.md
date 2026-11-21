@@ -7,15 +7,15 @@ and the code disagree, the code in Lock and Parcel is the reference and this pag
 The **Components** page of the template (`/components`) shows every piece below, working. The
 screenshots in [reference/](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/) come from it.
 
-| Reference | Screenshot |
-| --- | --- |
-| Shell, dark, desktop | [reference/shell-dark.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/shell-dark.png) |
-| Shell, light, another seed | [reference/shell-light.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/shell-light.png) |
-| Phone: bottom bar, page | [reference/phone-home.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/phone-home.png) |
-| Every component | [reference/components-dark.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/components-dark.png), [reference/components-light.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/components-light.png) |
-| One area at a time | `docs/reference/ref-*.png` in app-template (buttons, fields, folding, windows…) |
-| Dialogs, menu, snackbar | [reference/dialog.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/dialog.png), [reference/fullscreen-dialog.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/fullscreen-dialog.png), [reference/menu.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/menu.png), [reference/snackbar.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/snackbar.png) |
-| Inside the Launcher, theme shared | [reference/launcher-shared.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/launcher-shared.png) |
+| Reference                         | Screenshot                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell, dark, desktop              | [reference/shell-dark.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/shell-dark.png)                                                                                                                                                                                                                                                                                                                                                                  |
+| Shell, light, another seed        | [reference/shell-light.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/shell-light.png)                                                                                                                                                                                                                                                                                                                                                                |
+| Phone: bottom bar, page           | [reference/phone-home.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/phone-home.png)                                                                                                                                                                                                                                                                                                                                                                  |
+| Every component                   | [reference/components-dark.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/components-dark.png), [reference/components-light.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/components-light.png)                                                                                                                                                                                                                   |
+| One area at a time                | `docs/reference/ref-*.png` in app-template (buttons, fields, folding, windows…)                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Dialogs, menu, snackbar           | [reference/dialog.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/dialog.png), [reference/fullscreen-dialog.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/fullscreen-dialog.png), [reference/menu.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/menu.png), [reference/snackbar.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/snackbar.png) |
+| Inside the Launcher, theme shared | [reference/launcher-shared.png](https://github.com/beedywool-vibecoded/app-template/blob/main/docs/reference/launcher-shared.png)                                                                                                                                                                                                                                                                                                                                                        |
 
 ---
 
@@ -40,22 +40,22 @@ scheme (`@material/material-color-utilities`, the scheme Android uses for wallpa
 writes it as CSS variables on `:root`. `styles.css` holds the baseline purple values so the first
 paint is already right.
 
-| Variable | M3 role | Use |
-| --- | --- | --- |
-| `--surface` | surface | Page background; the status bar (`theme-color`) and app bars |
-| `--scc` | surface container lowest | Behind cards while they move (launcher stage) |
-| `--scl` | surface container low | Fan buttons, raised quiet surfaces |
-| `--sc` | surface container | **Cards**, bottom bar, menus |
-| `--sch` | surface container high | **Fields**, rows inside cards, dialogs, switch rows, skeleton |
-| `--schh` | surface container highest | Fields **inside** a dialog or a section (one step above their surface), step buttons |
-| `--primary` / `--on-primary` | primary | Filled buttons, the chosen segment, links, focus ring, active tab |
-| `--pc` / `--on-pc` | primary container | The app mark's cookie, the FAB-like hub, selection |
-| `--secc` / `--on-secc` | secondary container | Tonal buttons, active nav pill, chips, close button |
-| `--tertiary`, `--tc` / `--on-tc` | tertiary | Accents, notes that need the eye ("Controlled by an external source") |
-| `--error`, `--ec` / `--on-ec` | error | Destructive actions, error snackbar, "Saved copy" offline note, offline icon |
-| `--on-surface` | on surface | Text |
-| `--on-sv` | on surface variant | Secondary text (`.muted`), icons in rows |
-| `--outline`, `--outline-v` | outline, outline variant | Outlined buttons and chips, dividers, scrollbar |
+| Variable                         | M3 role                   | Use                                                                                  |
+| -------------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| `--surface`                      | surface                   | Page background; the status bar (`theme-color`) and app bars                         |
+| `--scc`                          | surface container lowest  | Behind cards while they move (launcher stage)                                        |
+| `--scl`                          | surface container low     | Fan buttons, raised quiet surfaces                                                   |
+| `--sc`                           | surface container         | **Cards**, bottom bar, menus                                                         |
+| `--sch`                          | surface container high    | **Fields**, rows inside cards, dialogs, switch rows, skeleton                        |
+| `--schh`                         | surface container highest | Fields **inside** a dialog or a section (one step above their surface), step buttons |
+| `--primary` / `--on-primary`     | primary                   | Filled buttons, the chosen segment, links, focus ring, active tab                    |
+| `--pc` / `--on-pc`               | primary container         | The app mark's cookie, the FAB-like hub, selection                                   |
+| `--secc` / `--on-secc`           | secondary container       | Tonal buttons, active nav pill, chips, close button                                  |
+| `--tertiary`, `--tc` / `--on-tc` | tertiary                  | Accents, notes that need the eye ("Controlled by an external source")                |
+| `--error`, `--ec` / `--on-ec`    | error                     | Destructive actions, error snackbar, "Saved copy" offline note, offline icon         |
+| `--on-surface`                   | on surface                | Text                                                                                 |
+| `--on-sv`                        | on surface variant        | Secondary text (`.muted`), icons in rows                                             |
+| `--outline`, `--outline-v`       | outline, outline variant  | Outlined buttons and chips, dividers, scrollbar                                      |
 
 - **Fixed status colors** (`--ok`, `--warn`, `--bad` and their `--on-*`) don't follow the seed,
   so a state always reads the same. They have light and dark values.
@@ -80,41 +80,41 @@ paint is already right.
 Google Sans Flex (self-hosted, weights 300–700, `font-display: swap`), fallbacks `'Google Sans',
 'Roboto Flex', system-ui`. Code: `--mono`.
 
-| Text | Size | Weight | Other |
-| --- | --- | --- | --- |
-| Body | 15 px | 400 | line-height 1.45 |
-| Brand (wordmark at the top) | 30 px, 22 px on a phone | 500 | capitals, letter-spacing 0.14em |
-| Page title `h1` | 30 px | 500 | the short description follows it on the same line (`.page-title`, baseline) |
-| Card title `h2` (`.card-head`) | 20 px | 500 | preceded by a 22 px icon |
-| Dialog title | 22 px | 500 | |
-| Empty state `h2` | 20 px | 500 | |
-| Small / secondary | 13 px (`.small`) | 400 | `.muted` for color |
-| Buttons, tabs | 14 px | 600 | `.btn-lg` 15 px |
-| Chips | 12 px | 600 (outlined 500) | |
-| Form group label (`.sec-label`) | 13 px | 600 | on-surface-variant, icon 18 px |
-| Field label (`.tf .lbl`) | 12 px | 500 | primary color |
-| Nav labels | 12 px (11 px in the bottom bar) | 500, 600 when active | |
+| Text                            | Size                            | Weight               | Other                                                                       |
+| ------------------------------- | ------------------------------- | -------------------- | --------------------------------------------------------------------------- |
+| Body                            | 15 px                           | 400                  | line-height 1.45                                                            |
+| Brand (wordmark at the top)     | 30 px, 22 px on a phone         | 500                  | capitals, letter-spacing 0.14em                                             |
+| Page title `h1`                 | 30 px                           | 500                  | the short description follows it on the same line (`.page-title`, baseline) |
+| Card title `h2` (`.card-head`)  | 20 px                           | 500                  | preceded by a 22 px icon                                                    |
+| Dialog title                    | 22 px                           | 500                  |                                                                             |
+| Empty state `h2`                | 20 px                           | 500                  |                                                                             |
+| Small / secondary               | 13 px (`.small`)                | 400                  | `.muted` for color                                                          |
+| Buttons, tabs                   | 14 px                           | 600                  | `.btn-lg` 15 px                                                             |
+| Chips                           | 12 px                           | 600 (outlined 500)   |                                                                             |
+| Form group label (`.sec-label`) | 13 px                           | 600                  | on-surface-variant, icon 18 px                                              |
+| Field label (`.tf .lbl`)        | 12 px                           | 500                  | primary color                                                               |
+| Nav labels                      | 12 px (11 px in the bottom bar) | 500, 600 when active |                                                                             |
 
 Numbers that line up use `font-variant-numeric: tabular-nums` (counters, prices, clocks).
 Headings have no margin (`h1, h2, h3 { margin: 0 }`): spacing comes from gaps.
 
 ## 4. Shape
 
-| Element | Radius |
-| --- | --- |
-| Card (`.card`), dialog | 28 px |
-| Button (40 px high) | 20 px (pill); `.btn-lg` 48 px high, 24 px |
-| Icon button | 40 × 40, 20 px (circle); close button 44 × 44 circle |
-| Rounded search field (`.field`, 48 px) | 24 px |
-| Filled text field (`.tf`, 56 px) | 12 12 4 4 px, 2 px bottom line |
-| Chip | 8 px |
-| Connected button group (`.segmented`) | 8 px inside, 20 px on the outer ends; the chosen one becomes a 20 px pill |
-| Counter tile (`.step-tile`), notes, tiles in lists | 12 px |
-| Form sections (`SectionList`) | 6 px, 20 px on the first and last corners, 2 px apart |
-| Snackbar | 12 px |
-| Tooltip | 6 px |
-| Nav pill (active section) | 56 × 32, 16 px |
-| Switch | 52 × 32 track |
+| Element                                            | Radius                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| Card (`.card`), dialog                             | 28 px                                                                     |
+| Button (40 px high)                                | 20 px (pill); `.btn-lg` 48 px high, 24 px                                 |
+| Icon button                                        | 40 × 40, 20 px (circle); close button 44 × 44 circle                      |
+| Rounded search field (`.field`, 48 px)             | 24 px                                                                     |
+| Filled text field (`.tf`, 56 px)                   | 12 12 4 4 px, 2 px bottom line                                            |
+| Chip                                               | 8 px                                                                      |
+| Connected button group (`.segmented`)              | 8 px inside, 20 px on the outer ends; the chosen one becomes a 20 px pill |
+| Counter tile (`.step-tile`), notes, tiles in lists | 12 px                                                                     |
+| Form sections (`SectionList`)                      | 6 px, 20 px on the first and last corners, 2 px apart                     |
+| Snackbar                                           | 12 px                                                                     |
+| Tooltip                                            | 6 px                                                                      |
+| Nav pill (active section)                          | 56 × 32, 16 px                                                            |
+| Switch                                             | 52 × 32 track                                                             |
 
 **M3 shapes** (`M3Shape`, `lib/shapes.ts`): `cookie` (9 lobes), `clover` (4), `sunny` (8),
 `flower` (6), `burst` (12). The **app mark** (`AppMark`) is the cookie in `--pc` with the app's
@@ -127,25 +127,25 @@ icons on `#eaddff`), made by `tools/build-app-icons.mjs`.
 Spacing comes from `gap` on flex and grid containers, never from margins between siblings
 (margins are for pulling something to an edge).
 
-| Where | Value |
-| --- | --- |
-| Main column padding | 24 32 48 px on desktop; 16 16 96 px on a phone (96: above the bottom bar) |
-| Content max width | 1340 px |
-| Between the blocks of a page (`.page`) | 16 px |
-| Between cards in a column, between columns | 16 px |
-| Card padding | 20 px 22 px |
-| Card head (icon, `h2`, actions) | gap 12 px, 12 px below it |
-| Rows in a card (`.row`) | gap 14 px, padding 12 px 6 px, 1 px `--sch` line between rows (none on the first) |
-| Settings rows (`.setting`) | gap 16 px, padding 14 px 0, 1 px line between |
-| Lists of cards (`.card-grid`) | gap 12 px, `repeat(auto-fill, minmax(min(360px, 100%), 1fr))` |
-| Tiles (`.tiles`) | gap 10 px, `minmax(min(220px, 100%), 1fr)` |
-| Buttons side by side | gap 8 px |
-| Connected button group | gap 2 px |
-| Inside a button (icon, label) | gap 8 px (`.segmented` 6 px) |
-| Chip (icon, label) | gap 6 px, padding 4 px 10 px |
-| Switch rows stacked | gap 8 px |
-| Form fields stacked | gap 16 px (dialogs) |
-| Empty state | gap 12 px, padding 32 px 16 px, text max 420 px |
+| Where                                      | Value                                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Main column padding                        | 24 32 48 px on desktop; 16 16 96 px on a phone (96: above the bottom bar)         |
+| Content max width                          | 1340 px                                                                           |
+| Between the blocks of a page (`.page`)     | 16 px                                                                             |
+| Between cards in a column, between columns | 16 px                                                                             |
+| Card padding                               | 20 px 22 px                                                                       |
+| Card head (icon, `h2`, actions)            | gap 12 px, 12 px below it                                                         |
+| Rows in a card (`.row`)                    | gap 14 px, padding 12 px 6 px, 1 px `--sch` line between rows (none on the first) |
+| Settings rows (`.setting`)                 | gap 16 px, padding 14 px 0, 1 px line between                                     |
+| Lists of cards (`.card-grid`)              | gap 12 px, `repeat(auto-fill, minmax(min(360px, 100%), 1fr))`                     |
+| Tiles (`.tiles`)                           | gap 10 px, `minmax(min(220px, 100%), 1fr)`                                        |
+| Buttons side by side                       | gap 8 px                                                                          |
+| Connected button group                     | gap 2 px                                                                          |
+| Inside a button (icon, label)              | gap 8 px (`.segmented` 6 px)                                                      |
+| Chip (icon, label)                         | gap 6 px, padding 4 px 10 px                                                      |
+| Switch rows stacked                        | gap 8 px                                                                          |
+| Form fields stacked                        | gap 16 px (dialogs)                                                               |
+| Empty state                                | gap 12 px, padding 32 px 16 px, text max 420 px                                   |
 
 **Columns**: Settings-like pages use two columns of cards (`.cols` / `.col`, flex, gap 16 px,
 cards keep their own height); under **900 px** they become one. A full-width card under
@@ -189,24 +189,24 @@ shape. Nothing may rely on an animation finishing to work.
 
 **Curves** (`styles.css`):
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | M3 standard: state changes, color, things that move within the screen |
-| `--ease-decel` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | M3 emphasized decelerate: things that **arrive** (pages, rows, sheets, folds opening) |
-| spring overshoot | `cubic-bezier(0.34, 1.56, 0.64, 1)` (or 1.4) | Playful shape changes: hub, fan, switch thumb, lifted tiles |
-| accelerate | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things that **leave for good** (a pill shrinking away) |
+| Token            | Value                                        | Use                                                                                   |
+| ---------------- | -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--ease`         | `cubic-bezier(0.2, 0, 0, 1)`                 | M3 standard: state changes, color, things that move within the screen                 |
+| `--ease-decel`   | `cubic-bezier(0.05, 0.7, 0.1, 1)`            | M3 emphasized decelerate: things that **arrive** (pages, rows, sheets, folds opening) |
+| spring overshoot | `cubic-bezier(0.34, 1.56, 0.64, 1)` (or 1.4) | Playful shape changes: hub, fan, switch thumb, lifted tiles                           |
+| accelerate       | `cubic-bezier(0.3, 0, 0.8, 0.15)`            | Things that **leave for good** (a pill shrinking away)                                |
 
 **Springs** (`lib/motion.ts`, M3 Expressive scheme, turned into CSS `linear()` easings with the
 real settle time; use `animate(el, keyframes, 'defaultSpatial')`):
 
-| Spring | Stiffness / damping | Settles in | Use |
-| --- | --- | --- | --- |
-| `fastSpatial` | 800 / 0.6 | ~360 ms | Small moves with bounce: an item settling, an icon popping in |
-| `defaultSpatial` | 380 / 0.8 | ~430 ms | Panels and pages moving, cards sliding |
-| `slowSpatial` | 200 / 0.8 | ~600 ms | Large moves across the screen |
-| `fastEffects` | 3800 / 1 | ~150 ms | Quick fades |
-| `defaultEffects` | 1600 / 1 | ~230 ms | Fades, color |
-| `slowEffects` | 800 / 1 | ~300 ms | Glides with no overshoot: rows of pills sliding into place (FLIP) |
+| Spring           | Stiffness / damping | Settles in | Use                                                               |
+| ---------------- | ------------------- | ---------- | ----------------------------------------------------------------- |
+| `fastSpatial`    | 800 / 0.6           | ~360 ms    | Small moves with bounce: an item settling, an icon popping in     |
+| `defaultSpatial` | 380 / 0.8           | ~430 ms    | Panels and pages moving, cards sliding                            |
+| `slowSpatial`    | 200 / 0.8           | ~600 ms    | Large moves across the screen                                     |
+| `fastEffects`    | 3800 / 1            | ~150 ms    | Quick fades                                                       |
+| `defaultEffects` | 1600 / 1            | ~230 ms    | Fades, color                                                      |
+| `slowEffects`    | 800 / 1             | ~300 ms    | Glides with no overshoot: rows of pills sliding into place (FLIP) |
 
 Spatial springs may overshoot a little; effects springs never do. A layout change that moves
 several things (pills, tiles) animates them **from where they were** (FLIP: measure, change,
@@ -215,23 +215,23 @@ and jitters).
 
 **Durations in the code**:
 
-| What | Motion |
-| --- | --- |
-| Page change (`App.vue`) | leave: fade + 6 px up, 120 ms `--ease`; enter: fade 200 ms + rise 10 px 260 ms `--ease-decel`; the scroll waits for the old page to be gone (`lib/pageLeave.ts`) |
-| Something arriving (`.rise-in`) | fade + 8 px rise, 320 ms `--ease-decel`, once (a re-sort doesn't replay it) |
-| Folding open / shut (`lib/collapse.ts`) | height + fade + 6 px, `240 ms + 0.4 ms per px`, at most 520 ms, `--ease`; the flex/grid gap before it folds too |
-| `M3Expand`, `M3Reveal`, `CollapsibleCard` | `grid-template-rows` 0fr ↔ 1fr, 300–320 ms `--ease-decel`, fade; clipped only while moving |
-| Chevron of a disclosure | rotate 180°, 250 ms `--ease` |
-| State layer | opacity 200 ms `--ease`: hover 8 % (mouse only, `@media (hover: hover)`), press 12 % |
-| Button group choice | radius, background, color 200 ms `--ease` |
-| Tab indicator | `scale` 0 → 1 on X, 250 ms `--ease-decel` |
-| Dialog open | fade + scale 0.94 → 1, 300 ms `--ease-decel`; phone sheets rise 40 px, 320 ms |
-| Dialog close | fade + scale 0.96, 180–200 ms `--ease` (sheets slide 40 px down) |
-| List moves (`TransitionGroup .list-move`) | `transform` 380 ms `--ease` (Vue moves items with transform: transition `transform`, not `translate`) |
-| Shape loader (`ShapeLoader`) | every 700 ms the next shape and a 140° turn, 650 ms spring; paused off screen |
-| Tooltip | fade + 4 px, 150 ms |
-| Switch thumb | 16 → 24 px and slides, 350 ms `cubic-bezier(0.34, 1.56, 0.64, 1)` |
-| Numbers that change (`RollingText`) | each changed digit rolls out and in (from above when counting down) |
+| What                                      | Motion                                                                                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page change (`App.vue`)                   | leave: fade + 6 px up, 120 ms `--ease`; enter: fade 200 ms + rise 10 px 260 ms `--ease-decel`; the scroll waits for the old page to be gone (`lib/pageLeave.ts`) |
+| Something arriving (`.rise-in`)           | fade + 8 px rise, 320 ms `--ease-decel`, once (a re-sort doesn't replay it)                                                                                      |
+| Folding open / shut (`lib/collapse.ts`)   | height + fade + 6 px, `240 ms + 0.4 ms per px`, at most 520 ms, `--ease`; the flex/grid gap before it folds too                                                  |
+| `M3Expand`, `M3Reveal`, `CollapsibleCard` | `grid-template-rows` 0fr ↔ 1fr, 300–320 ms `--ease-decel`, fade; clipped only while moving                                                                       |
+| Chevron of a disclosure                   | rotate 180°, 250 ms `--ease`                                                                                                                                     |
+| State layer                               | opacity 200 ms `--ease`: hover 8 % (mouse only, `@media (hover: hover)`), press 12 %                                                                             |
+| Button group choice                       | radius, background, color 200 ms `--ease`                                                                                                                        |
+| Tab indicator                             | `scale` 0 → 1 on X, 250 ms `--ease-decel`                                                                                                                        |
+| Dialog open                               | fade + scale 0.94 → 1, 300 ms `--ease-decel`; phone sheets rise 40 px, 320 ms                                                                                    |
+| Dialog close                              | fade + scale 0.96, 180–200 ms `--ease` (sheets slide 40 px down)                                                                                                 |
+| List moves (`TransitionGroup .list-move`) | `transform` 380 ms `--ease` (Vue moves items with transform: transition `transform`, not `translate`)                                                            |
+| Shape loader (`ShapeLoader`)              | every 700 ms the next shape and a 140° turn, 650 ms spring; paused off screen                                                                                    |
+| Tooltip                                   | fade + 4 px, 150 ms                                                                                                                                              |
+| Switch thumb                              | 16 → 24 px and slides, 350 ms `cubic-bezier(0.34, 1.56, 0.64, 1)`                                                                                                |
+| Numbers that change (`RollingText`)       | each changed digit rolls out and in (from above when counting down)                                                                                              |
 
 ## 8. Scroll
 
@@ -256,15 +256,15 @@ and jitters).
 
 Content that appears or goes **never pops**. Pick:
 
-| Component | For |
-| --- | --- |
-| `M3Expand` | A disclosure: a summary row that opens its content (replaces `<details>`) |
-| `CollapsibleCard` | A card whose content folds away; the whole header is the toggle, folded it shows a one-line summary; open/closed remembered per card id (`lib/cardState.ts`); `attention` opens it without remembering |
-| `FormSection` in a `SectionList` | One section of a long form: icon, title, one-line summary of what's chosen; fields open below |
-| `M3Reveal :show` | Content that stays mounted, shown or hidden (slides and fades) |
-| `M3Grow` | One element shown with `v-if` that can't stay mounted (its data is null when off) |
-| `Collapse` | Any `v-if` child folding in height, fade, and the gap before it (`lib/collapse.ts`) |
-| `animateHeight(el, from, to)` | A list growing or shrinking in place ("Show all") |
+| Component                        | For                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `M3Expand`                       | A disclosure: a summary row that opens its content (replaces `<details>`)                                                                                                                              |
+| `CollapsibleCard`                | A card whose content folds away; the whole header is the toggle, folded it shows a one-line summary; open/closed remembered per card id (`lib/cardState.ts`); `attention` opens it without remembering |
+| `FormSection` in a `SectionList` | One section of a long form: icon, title, one-line summary of what's chosen; fields open below                                                                                                          |
+| `M3Reveal :show`                 | Content that stays mounted, shown or hidden (slides and fades)                                                                                                                                         |
+| `M3Grow`                         | One element shown with `v-if` that can't stay mounted (its data is null when off)                                                                                                                      |
+| `Collapse`                       | Any `v-if` child folding in height, fade, and the gap before it (`lib/collapse.ts`)                                                                                                                    |
+| `animateHeight(el, from, to)`    | A list growing or shrinking in place ("Show all")                                                                                                                                                      |
 
 **Half-open foldables** (book posture, `lib/fold.ts`): `useBookPosture()` gives the two screen
 segments (Viewport Segments API, Chrome on Android); `splitStyle()` makes the page a grid with
@@ -274,29 +274,29 @@ the right half.
 
 ## 10. Components
 
-| Component | Use it for |
-| --- | --- |
-| `AppShell` | The frame of every signed-in page (rail / bottom bar / hub / top bar) |
-| `AppMark` | The app's mark: rail, sign-in, empty states |
-| `M3Dialog` | A short task; `sheet` (or `wide`) for a long one, full screen on a phone; `no-close` for confirmations |
-| `M3FullscreenDialog` | A long form on any screen: Close on the left, title, confirming action on the right; `beforeClose` for a discard check |
-| `ConfirmDialog` + `confirmDelete()` / `confirmAction()` | Before deleting or anything that can't be undone |
-| `AppSnackbar` + `toast()` / `toastError()` | After an action; with an action ("Undo"); `sticky` for progress |
-| `v-tip` (`lib/tooltip.ts`) | The name of an icon-only button (always), a short hint; never the browser's `title` |
-| `M3Menu` | Secondary actions of a card or page (overflow ⋮) |
-| `M3Select` | Choosing one of many (replaces `<select>`); `searchable` for long lists |
-| `.segmented` | Choosing one of 2–4 options, all visible |
-| `SwitchRow` / `M3Switch` | An on/off option (the whole row toggles) |
-| `AppTabs` | Sections of a page |
-| `.tf`, `.field`, `.step-tile` | Text input, the page's main search, a counter |
-| `DurationPicker`, `MinutesChoice`, `CustomChoice`, `DurationDialog` | Durations and amounts: presets plus "Custom" |
-| `StatTiles` | A few numbers at a glance, one `hero` |
-| `SkeletonBlock` | A card loading (`rows`, `lines`, `tiles`) |
-| `ShapeLoader` | Waiting in place; `small` inside a button, `contained` on a surface |
-| `RollingText` | A clock or count that changes every second |
-| `PushControl` | Settings → Notifications |
-| `AppLockScreen`, `AppLockSettings`, `SetPinDialog` | PIN and biometric app lock |
-| `AccessCard` | Settings → Access, for admins |
+| Component                                                           | Use it for                                                                                                             |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`                                                          | The frame of every signed-in page (rail / bottom bar / hub / top bar)                                                  |
+| `AppMark`                                                           | The app's mark: rail, sign-in, empty states                                                                            |
+| `M3Dialog`                                                          | A short task; `sheet` (or `wide`) for a long one, full screen on a phone; `no-close` for confirmations                 |
+| `M3FullscreenDialog`                                                | A long form on any screen: Close on the left, title, confirming action on the right; `beforeClose` for a discard check |
+| `ConfirmDialog` + `confirmDelete()` / `confirmAction()`             | Before deleting or anything that can't be undone                                                                       |
+| `AppSnackbar` + `toast()` / `toastError()`                          | After an action; with an action ("Undo"); `sticky` for progress                                                        |
+| `v-tip` (`lib/tooltip.ts`)                                          | The name of an icon-only button (always), a short hint; never the browser's `title`                                    |
+| `M3Menu`                                                            | Secondary actions of a card or page (overflow ⋮)                                                                       |
+| `M3Select`                                                          | Choosing one of many (replaces `<select>`); `searchable` for long lists                                                |
+| `.segmented`                                                        | Choosing one of 2–4 options, all visible                                                                               |
+| `SwitchRow` / `M3Switch`                                            | An on/off option (the whole row toggles)                                                                               |
+| `AppTabs`                                                           | Sections of a page                                                                                                     |
+| `.tf`, `.field`, `.step-tile`                                       | Text input, the page's main search, a counter                                                                          |
+| `DurationPicker`, `MinutesChoice`, `CustomChoice`, `DurationDialog` | Durations and amounts: presets plus "Custom"                                                                           |
+| `StatTiles`                                                         | A few numbers at a glance, one `hero`                                                                                  |
+| `SkeletonBlock`                                                     | A card loading (`rows`, `lines`, `tiles`)                                                                              |
+| `ShapeLoader`                                                       | Waiting in place; `small` inside a button, `contained` on a surface                                                    |
+| `RollingText`                                                       | A clock or count that changes every second                                                                             |
+| `PushControl`                                                       | Settings → Notifications                                                                                               |
+| `AppLockScreen`, `AppLockSettings`, `SetPinDialog`                  | PIN and biometric app lock                                                                                             |
+| `AccessCard`                                                        | Settings → Access, for admins                                                                                          |
 
 ## 11. Feedback
 
