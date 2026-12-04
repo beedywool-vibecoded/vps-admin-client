@@ -1,8 +1,10 @@
 // The paired servers, kept on this device only (localStorage): each one's address, name and device
 // token. Nothing leaves the phone except requests to that server itself. The app lock (PIN or
 // biometrics, Settings > This app) keeps someone holding the phone out of them.
+// The panel build has one server, the one serving it (HERE): nothing is stored, nothing is paired.
 import { computed, reactive, watch } from 'vue';
 import { APP } from '@/app';
+import { PANEL } from './mode';
 
 export interface Server {
     id: string;
@@ -36,26 +38,38 @@ function write(key: string, value: unknown) {
     }
 }
 
-export const servers = reactive<{ list: Server[]; currentId: string | null }>({
-    list: read<Server[]>(KEY, []),
-    currentId: read<string | null>(CURRENT, null),
-});
+/** The panel's only server: this origin, signed in with the session cookie (lib/connection.ts) */
+const HERE: Server = {
+    id: 'here',
+    url: '',
+    name: typeof location !== 'undefined' ? location.hostname : '',
+    token: '',
+    added: 0,
+};
+
+export const servers = reactive<{ list: Server[]; currentId: string | null }>(
+    PANEL
+        ? { list: [HERE], currentId: HERE.id }
+        : { list: read<Server[]>(KEY, []), currentId: read<string | null>(CURRENT, null) }
+);
 if (!servers.list.some((s) => s.id === servers.currentId)) servers.currentId = servers.list[0]?.id ?? null;
 
-watch(
-    () => servers.list,
-    (v) => write(KEY, v),
-    { deep: true }
-);
-watch(
-    () => servers.currentId,
-    (v) => write(CURRENT, v)
-);
-// Another tab paired or removed a server
-if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (e) => {
-        if (e.key === KEY) servers.list = read<Server[]>(KEY, []);
-    });
+if (!PANEL) {
+    watch(
+        () => servers.list,
+        (v) => write(KEY, v),
+        { deep: true }
+    );
+    watch(
+        () => servers.currentId,
+        (v) => write(CURRENT, v)
+    );
+    // Another tab paired or removed a server
+    if (typeof window !== 'undefined') {
+        window.addEventListener('storage', (e) => {
+            if (e.key === KEY) servers.list = read<Server[]>(KEY, []);
+        });
+    }
 }
 
 export const current = computed(() => servers.list.find((s) => s.id === servers.currentId) ?? null);
@@ -118,5 +132,10 @@ export function eraseServers() {
     navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PRIVATE' });
 }
 
-/** "admin.example.com" from a server's address */
-export const hostOf = (s: Server) => new URL(s.url).host;
+/** "admin.example.com" from a server's address (this origin's in the panel) */
+export const hostOf = (s: Server) => (s.url ? new URL(s.url).host : location.host);
+
+/** A server still named after its address takes its hostname, once it has said it. */
+export function nameFromHost(s: Server, hostname: string) {
+    if (hostname && (PANEL || s.name === new URL(s.url).hostname)) s.name = hostname;
+}

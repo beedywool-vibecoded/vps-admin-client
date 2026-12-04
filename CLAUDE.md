@@ -1,10 +1,44 @@
-# VPS Admin client
+# VPS Admin client and panel
 
-The phone client of [VPS Admin](https://github.com/beedywool-vibecoded/vps-admin): a static
-Vue 3 PWA (`web/`) that talks to several VPS Admin servers at once, each paired with its own
-device token. It replaces the old Flutter app. There is **no backend**: the servers, their
-tokens and the settings live on the phone (localStorage), and the container only serves files
-(Caddy: `Caddyfile`, the Dockerfile's second stage).
+**One app, two builds.** `web/` is both the phone client of
+[VPS Admin](https://github.com/beedywool-vibecoded/vps-admin) and the web panel every VPS Admin agent
+embeds, built from the same pages and components:
+
+| Build  | Command                             | Output           | What it is                                                                                                                                |
+| ------ | ----------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| client | `npm run build` (`npm run dev`)     | `web/dist`       | A static PWA for several paired servers, each with its own device token, behind the app lock; served by Caddy (`Caddyfile`, `Dockerfile`) |
+| panel  | `npm run build:panel` (`dev:panel`) | `web/dist-panel` | The panel the Go agent embeds: one server (its own origin), cookie session + CSRF header, sign-in with a pairing code then a passkey      |
+
+The client has **no backend**: the servers, their tokens and the settings live on the phone
+(localStorage). The panel's backend is the agent itself.
+
+## Where the modes differ
+
+Everything else is shared. Keep it that way: never copy a page for one mode; a small `PANEL` check
+(`import { PANEL } from '@/lib/mode'`) where a page really differs.
+
+| File                                               | Client                                                | Panel                                                    |
+| -------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| `lib/mode.ts`                                      | `PANEL = false` (`import.meta.env.MODE`, tree-shaken) | `PANEL = true` (`vite --mode panel`)                     |
+| `lib/connection.ts` (pure, tested in both modes)   | server origin, `Authorization: Bearer`, no cookie     | same origin, cookie, `X-VPS-Admin: 1` on every change    |
+| `lib/servers.ts`                                   | paired servers in localStorage                        | one fixed server (`HERE`, url `''`), nothing stored      |
+| `lib/panelAuth.ts`, `lib/passkey.ts`               | unused                                                | session check before each first page, sign-out, passkeys |
+| `router.ts`                                        | `/add` (pairing), redirect there with no server       | `/login` (`meta.public`), the agent's session required   |
+| `main.ts`                                          | `lock: true`, 401 = toast pointing to Settings        | no app lock, 401 = back to `/login`                      |
+| `App.vue`, `components/ServerSwitcher.vue`         | switcher menu (`menu`)                                | the server's name only                                   |
+| `views/SettingsView.vue`, `ServerSettingsView.vue` | Servers and App lock cards                            | Sign out, Add a passkey, removing this browser signs out |
+| `views/AddServerView.vue` / `views/LoginView.vue`  | pairing a server                                      | the panel's sign-in                                      |
+
+The widget bar, the PWA (service worker, install, updates) and every page are in both. In the panel,
+`sw.js` keeps no API answers (its saved-copy route only matches other origins).
+
+**Shipping a change to the panel**: VPS Admin builds the panel from a pinned tag of this public repo
+(`vps-admin/web/panel.pin`, `vps-admin/tools/build-panel.sh`, no token). Bump `web/package.json`'s
+version, commit, push, tag `v<version>` and push the tag (no workflow runs on tags here; the
+server's auto-deploy only follows branches), then in vps-admin run `tools/build-panel.sh --pin
+v<version>` and commit `web/panel.pin`. Never tag or release vps-admin from here: its release
+auto-updates every installed agent. Check the panel locally with
+`tools/build-panel.sh --local ../vps-admin-client` in vps-admin, then `go build`.
 
 The web client's shared part (shell, components, lib, styles, fonts, the service worker engine, the
 lint and format configs, the scans) is the kit, **`@beedywool/kit`**
@@ -15,21 +49,18 @@ tarball in `web/` and the root. **Read the kit's
 
 ## What is the client, what is the kit
 
-VPS Admin's own web panel (`vps-admin/web`) moves onto the kit with this same structure: keep the
-client's pieces where a panel can take them as they are.
-
 | App file                                                               | What                                                                                                  |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `web/src/app.ts`                                                       | Name, wordmark, id (`vpsadmin`), the three-line mark (`MARK`), sections (`NAV`), `THEME` (code roles) |
-| `web/src/main.ts`                                                      | `app.use(kit, { app, mark, icons, router, theme, lock: true })`, the 401 toast, tab titles            |
-| `web/src/App.vue`                                                      | Lock screen (forgot PIN erases the servers), first pairing, the kit's `AppShell` and its slots        |
+| `web/src/main.ts`                                                      | `app.use(kit, { app, mark, icons, router, theme, lock: !PANEL })`, the 401 handler, tab titles        |
+| `web/src/App.vue`                                                      | Lock screen (forgot PIN erases the servers), a bare page (pairing, sign-in), the kit's `AppShell`     |
 | `web/src/icons.ts`                                                     | The panel's icon names (group icons are saved on servers by name); `npm run icons` builds the font    |
-| `web/src/lib/api.ts`, `servers.ts`, `stream.ts`                        | The client's own multi-server bearer protocol (below): not the kit's `api`                            |
+| `web/src/lib/api.ts`, `servers.ts`, `stream.ts`, `connection.ts`       | The app's own protocol (below), bearer or cookie per build: not the kit's `api`                       |
 | `web/src/lib/live.ts`                                                  | The current server's live connection (system info, appearance, metrics stream)                        |
 | `web/src/lib/vpsFormat.ts`                                             | The panel's formats (KiB sizes, rates, uptimes, ISO `ago`); the kit's `lib/format` has the rest       |
 | `web/src/lib/panelConfirm.ts`                                          | The panel's `confirm({ title, body, action, danger })` on the kit's ConfirmDialog                     |
 | `web/src/lib/widgets.ts`, `components/WidgetBar.vue`, `MetricCard.vue` | The widget bar beside the content on wide screens (`overlay` slot)                                    |
-| `web/src/components/`, `views/`                                        | The panel's pages and pieces, ported from `vps-admin/web/src`                                         |
+| `web/src/components/`, `views/`                                        | The pages and pieces of both builds (this is their only copy)                                         |
 | `web/src/styles.css`                                                   | After the kit's CSS: the icon font, monospace text areas, `.setting` rows, `--main-overflow-x: clip`  |
 | `web/public/sw.js`                                                     | `self.KIT_SW = { app, name, routes }`: offline copies of the servers' answers (other origins)         |
 | `tools/scan.config.mjs`                                                | Pages for the jump scan and alignment check, a fake paired server on fixtures                         |
@@ -47,17 +78,18 @@ tarball. An app-only piece stays in the app's own files, under a name that doesn
 
 - `lib/servers.ts`: the paired servers (`url`, `name`, `token`), the current one, add / rename /
   move / remove. `eraseServers()` when the PIN is forgotten.
-- `lib/api.ts`: every call goes to `current.url + path` with `Authorization: Bearer <token>`,
-  `credentials: 'omit'`, no CSRF header (the agent only checks it for cookie sessions). A 401
-  calls the unauthorized handler (toast pointing to Settings). Pass a `server` to pin a request.
+- `lib/api.ts`: every call goes through `request()` / `serverTarget()`, which ask `lib/connection.ts`.
+  Client: `current.url + path` with `Authorization: Bearer <token>`, `credentials: 'omit'`, no
+  CSRF header (the agent only checks it for cookie sessions). Panel: `path` on this origin,
+  `credentials: 'same-origin'`, `X-VPS-Admin: 1` on every non-GET. A 401 calls the unauthorized
+  handler. Pass a `server` to pin a request. Never `fetch('/api/…')` directly in a page.
 - `lib/stream.ts`: server-sent events over `fetch` (EventSource can't send a token), reconnect
   after 3 s, stop on 401/403/404.
 - Images from the server (background) are fetched with the token and shown as blob URLs.
 - The agent (0.6+) answers cross-origin requests only when they carry a device token, plus
   pairing (CORS from any origin, never credentials). So every request needs the token, even
   `/api/health`: a request without it is blocked by the browser.
-- The views and most components are the panel's (`vps-admin/web/src`). When the panel changes,
-  port the change here, then swap `fetch('/api/…')` for `request()` / `serverTarget()`.
+- `vps-admin/web` no longer holds a panel: every page lives here, for both builds.
 
 ## Never
 
@@ -84,7 +116,8 @@ tarball. An app-only piece stays in the app's own files, under a name that doesn
 ## Always
 
 - Mobile first: check 360 px wide, the phone bottom bar (≤ 760 px), the rail, and one column
-  under 900 px.
+  under 900 px. The widget bar shows from 1500 px.
+- Build both modes before a commit (`npm run build && npm run build:panel`).
 - Data worth reading offline: add its GET path to the `saved` pattern in `web/public/sw.js` (copies
   are kept per server) and show `savedAt(path)` on its page.
 - Text: sentence case, short, plain, second person, no "please", no "!", messages end with a
@@ -101,12 +134,16 @@ Before a commit: `npm run format:check && npm run lint` at the root, both clean.
 
 ```sh
 npm install && npm run format && npm run lint       # at the root: format, then lint everything
-cd web && npm install && npm run dev      # Vite on :5173
-cd web && npm run build && npm test       # vue-tsc + build, then node:test
+cd web && npm install && npm run dev      # the client, Vite on :5173
+cd web && npm run dev:panel               # the panel, /api proxied to an agent on :7171 (VPS_ADMIN_AGENT)
+cd web && npm run build && npm run build:panel && npm test   # both builds, then node:test
 cd web && npm run icons                   # the icon font after a new name in src/icons.ts
 docker compose up -d --build              # Caddy on BIND:PORT (.env)
 ```
 
-To try it against a real agent: build `vps-admin`, run it with a dev config, then
-`vps-admin pair -config dev.json` and pair at
-`http://localhost:7171` (any address with a port works).
+To try it against a local agent: in vps-admin, `tools/build-panel.sh --local ../vps-admin-client`,
+`go build ./cmd/vps-admin`, run it with a dev config in a temp folder (`data_dir` there,
+`"update": {"auto": false}`), then `vps-admin pair -config dev.json`. The panel is on
+`http://localhost:7171` (localhost is a secure origin: passkeys work; Playwright's virtual
+authenticator signs in); the client pairs `http://localhost:7171` too. Screenshots of both modes on
+the same fixtures (`tools/scan.config.mjs` exports `FIXTURES`): `screenshots/<version>/one-app/`.

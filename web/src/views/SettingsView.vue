@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Settings: "This server" (the panel's settings of the current server: background, devices, alerts,
 // audit log…) and "This app" (this phone: theme, the paired servers, app lock, install, updates).
+// The panel has no paired servers and no app lock: "This app" keeps the theme, install and updates,
+// and the title gets Sign out.
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Icon from '@beedywool/kit/components/Icon.vue';
@@ -14,6 +16,8 @@ import { confirmDelete } from '@beedywool/kit/lib/confirm';
 import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
 import { current, moveServer, removeServer, renameServer, servers, type Server, hostOf } from '@/lib/servers';
 import { toast } from '@beedywool/kit/lib/ui';
+import { PANEL } from '@/lib/mode';
+import { signOut } from '@/lib/panelAuth';
 import { ago } from '@/lib/vpsFormat';
 import {
     applyUpdate,
@@ -79,6 +83,11 @@ function serverMenu(s: Server, i: number): MenuItem[] {
     <div class="page">
         <div class="page-title">
             <h1>Settings</h1>
+            <span v-if="PANEL" class="acts">
+                <button class="btn btn-outlined st" type="button" @click="signOut(router)">
+                    <Icon name="logout" :size="18" /> Sign out
+                </button>
+            </span>
         </div>
         <AppTabs v-model="tab" :tabs="TABS" label="Settings" />
 
@@ -151,7 +160,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
                     </div>
                 </section>
 
-                <section class="card">
+                <section v-if="!PANEL" class="card">
                     <div class="card-head">
                         <Icon name="server" />
                         <h2>Servers</h2>
@@ -171,7 +180,7 @@ function serverMenu(s: Server, i: number): MenuItem[] {
                 </section>
             </div>
             <div class="col">
-                <section class="card">
+                <section v-if="!PANEL" class="card">
                     <div class="card-head">
                         <Icon name="pin" />
                         <h2>App lock</h2>

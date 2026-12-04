@@ -1,6 +1,7 @@
 // Server-sent events through fetch: EventSource can't send the device token, so the client reads
-// the same text/event-stream itself. Same behaviour as an EventSource: named events with their
-// data, and a reconnect after a dropped connection (unless the server answered an error).
+// the same text/event-stream itself (the panel too: one stream reader for both builds). Same
+// behaviour as an EventSource: named events with their data, and a reconnect after a dropped
+// connection (unless the server answered an error).
 
 export interface StreamHandlers {
     /** Every event: its name ("message" when unnamed) and its data (lines joined with \n) */
@@ -12,6 +13,8 @@ export interface StreamHandlers {
 export interface StreamTarget {
     url: string;
     headers: Record<string, string>;
+    /** The client's token needs no cookie ('omit'); the panel's session is one ('same-origin') */
+    credentials?: RequestCredentials;
 }
 
 /** Parses one chunk of text/event-stream into events; keeps the unfinished tail in `state`. */
@@ -48,6 +51,7 @@ export function openStream(target: () => StreamTarget | null, on: StreamHandlers
         try {
             const res = await fetch(t.url, {
                 headers: { ...t.headers, Accept: 'text/event-stream' },
+                credentials: t.credentials ?? 'same-origin',
                 signal: ctrl.signal,
                 cache: 'no-store',
             });

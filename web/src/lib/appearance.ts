@@ -1,7 +1,8 @@
-// The server-wide background, set by an administrator and seen by everyone. The image is read with
-// the device token (an <img> can't send it) and shown from a local object URL.
+// The server-wide background, set by an administrator and seen by everyone. The image is read like
+// every request (the client's device token: an <img> can't send it) and shown from a local object URL.
 import { reactive, ref, watch } from 'vue';
 import { ApiError, request, serverTarget } from './api';
+import { current } from './servers';
 
 export interface Appearance {
     background: boolean;
@@ -28,13 +29,13 @@ export async function setOpacity(opacity: number) {
 }
 
 export async function uploadBackground(file: File) {
-    const t = serverTarget('/api/appearance/background');
+    const t = serverTarget('/api/appearance/background', current.value, 'PUT');
     if (!t) throw new ApiError(0, 'no_server', 'Add a server first.');
     const res = await fetch(t.url, {
         method: 'PUT',
         headers: { ...t.headers, 'Content-Type': file.type || 'application/octet-stream' },
         body: file,
-        credentials: 'omit',
+        credentials: t.credentials,
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data as { message?: string }).message ?? 'Upload failed');
@@ -57,7 +58,7 @@ export async function loadBackground() {
     backgroundUrl.value = '';
     if (!key || !t) return;
     try {
-        const res = await fetch(t.url, { headers: t.headers, credentials: 'omit' });
+        const res = await fetch(t.url, { headers: t.headers, credentials: t.credentials });
         if (res.ok && loadedFor === key) backgroundUrl.value = URL.createObjectURL(await res.blob());
     } catch {
         /* no background then */

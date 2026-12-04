@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // The current server in the top bar, and the list of paired servers under it (M3 menu): pick one,
-// add another, or manage them. The dot is the live state of the current server.
+// add another, or manage them. The dot is the live state of the current server. Without `menu`
+// (the panel: one server, the one serving it) it is only the name and the dot.
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Icon from '@beedywool/kit/components/Icon.vue';
 import { current, selectServer, servers, hostOf } from '@/lib/servers';
 
-defineProps<{ live: boolean; label: string }>();
+withDefaults(defineProps<{ live: boolean; label: string; menu?: boolean }>(), { menu: true });
 const router = useRouter();
 const open = ref(false);
 const root = ref<HTMLElement>();
@@ -41,7 +42,13 @@ onBeforeUnmount(hide);
 </script>
 
 <template>
-    <div ref="root" class="switch-host">
+    <div v-if="!menu" class="switch-host">
+        <span class="server">
+            <span class="dot" :class="{ live }" aria-hidden="true" />
+            <span class="ellipsis">{{ label }}</span>
+        </span>
+    </div>
+    <div v-else ref="root" class="switch-host">
         <button
             type="button"
             class="server st"
@@ -100,6 +107,9 @@ onBeforeUnmount(hide);
     background: transparent;
     color: var(--on-surface);
     font-weight: 500;
+}
+span.server {
+    padding: 0 14px;
 }
 .dot {
     width: 8px;

@@ -1,8 +1,12 @@
 // Typed client for the agent API of the current server (lib/servers.ts). Types mirror the Go JSON
-// in vps-admin's internal/. Every request goes to that server's origin with its device token:
-// the agent answers other origins only with a device token, and never uses a cookie here.
+// in vps-admin's internal/. How a request reaches the server is the one thing the two builds do
+// differently (lib/connection.ts): the client sends the server's device token to its origin, the
+// panel its session cookie and CSRF header to this origin. Everything here goes through
+// serverTarget() or request(), so the pages never know which build they run in.
 import { current, type Server } from './servers';
 import { openStream } from './stream';
+import { connection } from './connection';
+import { PANEL } from './mode';
 import { reactive } from 'vue';
 
 /** GET answers the service worker served from its offline copy: "<server id><path>" -> when it
@@ -463,27 +467,32 @@ export class ApiError extends Error {
     }
 }
 
-// Called when the server no longer knows this device's token (revoked, or the server reset).
+// Called when the server no longer knows this device's token (revoked, or the server reset), or, in
+// the panel, when the session ended (sign-in again).
 let onUnauthorized: ((server: Server) => void) | null = null;
 export function setUnauthorizedHandler(fn: (server: Server) => void) {
     onUnauthorized = fn;
 }
 
-/** Address and headers of a request to the current server (also for streams and images). */
+/** Address, headers and credentials of a request to the current server (also for streams, images
+ *  and uploads). `method` matters in the panel: a change carries the CSRF header. */
 export function serverTarget(
     path: string,
-    server: Server | null = current.value
-): { url: string; headers: Record<string, string> } | null {
-    return server ? { url: server.url + path, headers: { Authorization: `Bearer ${server.token}` } } : null;
+    server: Server | null = current.value,
+    method = 'GET'
+): { url: string; headers: Record<string, string>; credentials: RequestCredentials } | null {
+    return server ? connection(PANEL, server, path, method) : null;
 }
 
 function unreachable(server: Server): ApiError {
     return new ApiError(
         0,
         'unreachable',
-        navigator.onLine
-            ? `${server.name} did not answer. Check that it's running and up to date (VPS Admin 0.6 or later).`
-            : 'You are offline.'
+        !navigator.onLine
+            ? 'You are offline.'
+            : PANEL
+              ? 'The agent did not answer. Check that vps-admin is running, then try again.'
+              : `${server.name} did not answer. Check that it's running and up to date (VPS Admin 0.6 or later).`
     );
 }
 
@@ -493,7 +502,7 @@ export async function request<T>(
     body?: unknown,
     server: Server | null = current.value
 ): Promise<T> {
-    const t = serverTarget(path, server);
+    const t = serverTarget(path, server, method);
     if (!t || !server) throw new ApiError(0, 'no_server', 'Add a server first.');
     const headers: Record<string, string> = { Accept: 'application/json', ...t.headers };
     let payload: BodyInit | undefined;
@@ -503,7 +512,7 @@ export async function request<T>(
     }
     let res: Response;
     try {
-        res = await fetch(t.url, { method, headers, body: payload, credentials: 'omit' });
+        res = await fetch(t.url, { method, headers, body: payload, credentials: t.credentials });
     } catch {
         throw unreachable(server);
     }
@@ -790,9 +799,9 @@ export function streamScript(
 
 // Resolves with whether the rebuild succeeded; the server goes on if the page is closed.
 export async function rebuildContainer(id: string, output: (text: string) => void): Promise<boolean> {
-    const t = serverTarget(`/api/docker/containers/${encodeURIComponent(id)}/rebuild`);
+    const t = serverTarget(`/api/docker/containers/${encodeURIComponent(id)}/rebuild`, current.value, 'POST');
     if (!t) throw new ApiError(0, 'no_server', 'Add a server first.');
-    const res = await fetch(t.url, { method: 'POST', headers: t.headers, credentials: 'omit' });
+    const res = await fetch(t.url, { method: 'POST', headers: t.headers, credentials: t.credentials });
     if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
         throw new ApiError(
@@ -812,7 +821,8 @@ export async function rebuildContainer(id: string, output: (text: string) => voi
     return all.trimEnd().endsWith('==> Done');
 }
 
-/** Pairs this phone with a server using the code from `sudo vps-admin pair`; returns its token. */
+/** Pairs this phone with a server using the code from `sudo vps-admin pair`; returns its token.
+ *  (The panel pairs the browser itself, with api.pair, and gets a session instead.) */
 export async function pairServer(url: string, code: string, name: string, owner: string): Promise<string> {
     let res: Response;
     try {

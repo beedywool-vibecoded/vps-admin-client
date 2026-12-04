@@ -52,7 +52,7 @@ const containers = [
     project,
     exposed: false,
 }));
-const FIXTURES = {
+export const FIXTURES = {
     '/api/auth/state': { paired: true, hasPasskeys: false, scope: 'full', rpId: 'demo.invalid', secureOrigin: true },
     '/api/system': { host, snapshot, version: '0.9.2' },
     '/api/system/history': { span: '1h', points },
@@ -123,7 +123,39 @@ const FIXTURES = {
     '/api/alerts': { enabled: false, webhook: '', disk: 90 },
     '/api/scripts': { scripts: [], runs: [], dir: '/opt/scripts' },
     '/api/apps': { apps: [], domains: true },
-    '/api/devices': { devices: [], current: '' },
+    '/api/devices': {
+        devices: [
+            {
+                id: 'd1',
+                name: 'Chrome on Pixel 9',
+                owner: 'Alex',
+                kind: 'app',
+                createdAt: iso(30 * 86400000),
+                lastSeenAt: iso(60000),
+                passkeys: 0,
+            },
+        ],
+        current: 'd1',
+    },
+    '/api/audit': {
+        entries: [{ id: 1, at: iso(3600000), device: 'Chrome on Pixel 9', action: 'auth.pair', ok: true }],
+    },
+    '/api/system/environment': {
+        environment: {
+            caddy: { installed: true, running: true, version: '2.10.0' },
+            nginx: { installed: false, running: false },
+            certbot: { installed: false, running: false },
+            traefik: false,
+            wireguard: [],
+            zerotier: [],
+            ufw: 'active',
+            nftables: false,
+            docker: '28.3.0',
+            checked: iso(60000),
+        },
+        panel: { url: 'https://admin.demo.invalid', webhookUrl: '', access: 'public' },
+        sites: true,
+    },
 };
 
 const SERVER = { id: 'demo1', url: 'https://demo.invalid', name: 'Paris', token: 'vpsa_fake', added: 1 };

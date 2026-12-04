@@ -22,6 +22,9 @@ import { current as currentServer, removeServer } from '@/lib/servers';
 import { ago, dateTime } from '@/lib/vpsFormat';
 import { confirm } from '@/lib/panelConfirm';
 import { toast, toastError } from '@beedywool/kit/lib/ui';
+import { PANEL } from '@/lib/mode';
+import { passkeysSupported, registerPasskey } from '@/lib/passkey';
+import { toLogin } from '@/lib/panelAuth';
 
 const router = useRouter();
 // Rerunning the installer repairs the service without touching the data.
@@ -273,7 +276,9 @@ async function revoke(d: Device) {
     const ok = await confirm({
         title: `Remove ${d.owner ? `${d.owner}'s ` : ''}${d.name}?`,
         body: self
-            ? 'This is this phone: the server forgets its token, and it leaves your servers here. Pairing again needs a new code.'
+            ? PANEL
+                ? 'This is the browser you are using: you are signed out, and coming back needs a new pairing code.'
+                : 'This is this phone: the server forgets its token, and it leaves your servers here. Pairing again needs a new code.'
             : `Its ${d.kind === 'app' ? 'token stops working' : 'passkeys and sessions are deleted'} right away.`,
         action: 'Remove',
         danger: true,
@@ -281,6 +286,7 @@ async function revoke(d: Device) {
     if (!ok) return;
     try {
         await api.revokeDevice(d.id);
+        if (self && PANEL) return toLogin(router);
         if (self) {
             const s = currentServer.value;
             if (s) removeServer(s.id);
@@ -291,6 +297,21 @@ async function revoke(d: Device) {
         await loadDevices();
     } catch (e) {
         toastError(e);
+    }
+}
+
+// Panel: another passkey for this browser's device (a second authenticator, a phone's)
+const addingKey = ref(false);
+async function addPasskey() {
+    addingKey.value = true;
+    try {
+        await registerPasskey();
+        toast('Passkey added');
+        await loadDevices();
+    } catch (e) {
+        if (!(e instanceof DOMException && e.name === 'NotAllowedError')) toastError(e);
+    } finally {
+        addingKey.value = false;
     }
 }
 
@@ -605,6 +626,16 @@ onMounted(async () => {
             title="Devices"
             :summary="`${devices.length} device${devices.length === 1 ? '' : 's'}`"
         >
+            <template v-if="PANEL" #actions>
+                <button
+                    class="btn btn-tonal st"
+                    type="button"
+                    :disabled="addingKey || !passkeysSupported()"
+                    @click="addPasskey"
+                >
+                    <Icon name="key" :size="18" /> Add a passkey
+                </button>
+            </template>
             <p class="muted small" style="margin: 0 0 8px">
                 To add a phone or another browser, run <code>sudo vps-admin pair</code> on the server and enter the code
                 there.
@@ -689,7 +720,7 @@ onMounted(async () => {
             folded
             icon="history"
             title="Activity"
-            :summary="audit.length ? `${audit.length} events` : 'Nothing yet'"
+            :summary="audit.length ? `${audit.length} event${audit.length === 1 ? '' : 's'}` : 'Nothing yet'"
         >
             <p class="muted small lead">Every sign-in and action, kept for a year</p>
             <div class="audit-list" :class="{ open: auditOpen }">

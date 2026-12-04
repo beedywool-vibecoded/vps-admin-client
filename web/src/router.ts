@@ -1,17 +1,30 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { afterPageLeave } from '@beedywool/kit/lib/pageLeave';
 import { servers } from './lib/servers';
+import { PANEL } from './lib/mode';
+import { requireSession } from './lib/panelAuth';
 
-// The panel's pages, for the current server; /add pairs a new one. meta.bare: no shell around it.
+// The first page of each build: the panel signs in to this server (pairing code, then a passkey;
+// meta.public: no shell around it), the client pairs a new server (/add).
+const entry: RouteRecordRaw = PANEL
+    ? {
+          path: '/login',
+          name: 'login',
+          component: () => import('./views/LoginView.vue'),
+          meta: { title: 'Sign in', public: true },
+      }
+    : {
+          path: '/add',
+          name: 'add',
+          component: () => import('./views/AddServerView.vue'),
+          meta: { title: 'Add a server' },
+      };
+
+// The pages of the current server, the same in both builds.
 export const router = createRouter({
     history: createWebHistory(),
     routes: [
-        {
-            path: '/add',
-            name: 'add',
-            component: () => import('./views/AddServerView.vue'),
-            meta: { title: 'Add a server' },
-        },
+        entry,
         { path: '/', name: 'overview', component: () => import('./views/OverviewView.vue') },
         { path: '/apps', name: 'apps', component: () => import('./views/AppsView.vue'), meta: { title: 'Apps' } },
         {
@@ -84,7 +97,12 @@ export const router = createRouter({
         to.path === from.path ? undefined : afterPageLeave().then(() => saved ?? { top: 0 }),
 });
 
-// No server yet: everything leads to pairing (settings stay reachable for the theme and app lock)
+// Panel: signed in first. Client: no server yet, everything leads to pairing (settings stay
+// reachable for the theme and app lock).
 router.beforeEach((to) =>
-    !servers.list.length && to.name !== 'add' && to.name !== 'settings' ? { name: 'add' } : true
+    PANEL
+        ? requireSession(to)
+        : !servers.list.length && to.name !== 'add' && to.name !== 'settings'
+          ? { name: 'add' }
+          : true
 );

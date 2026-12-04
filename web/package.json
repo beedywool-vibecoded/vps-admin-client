@@ -1,11 +1,13 @@
 {
     "name": "vps-admin-client",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": true,
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "dev:panel": "vite --mode panel",
         "build": "vue-tsc --noEmit && vite build",
+        "build:panel": "vue-tsc --noEmit && vite build --mode panel",
         "preview": "vite preview",
         "test": "node --import @beedywool/kit/tools/node-test-hooks.mjs --test 'src/**/*.test.ts'",
         "icons": "sh node_modules/@beedywool/kit/tools/build-icons.sh"
