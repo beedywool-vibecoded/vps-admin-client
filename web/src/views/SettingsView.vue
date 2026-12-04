@@ -3,18 +3,18 @@
 // audit log…) and "This app" (this phone: theme, the paired servers, app lock, install, updates).
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import AppTabs from '@/components/AppTabs.vue';
-import AppLockSettings from '@/components/AppLockSettings.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import AppTabs from '@beedywool/kit/components/AppTabs.vue';
+import AppLockSettings from '@beedywool/kit/components/AppLockSettings.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
 import ServerSettingsView from './ServerSettingsView.vue';
-import { SEEDS, external, mode, seed, type ThemeMode } from '@/lib/theme';
+import { SEEDS, external, mode, seed, type ThemeMode } from '@beedywool/kit/lib/theme';
 import { APP } from '@/app';
-import { confirmDelete } from '@/lib/confirm';
-import M3Menu, { type MenuItem } from '@/components/M3Menu.vue';
+import { confirmDelete } from '@beedywool/kit/lib/confirm';
+import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
 import { current, moveServer, removeServer, renameServer, servers, type Server, hostOf } from '@/lib/servers';
-import { toast } from '@/lib/ui';
-import { ago } from '@/lib/format';
+import { toast } from '@beedywool/kit/lib/ui';
+import { ago } from '@/lib/vpsFormat';
 import {
     applyUpdate,
     canInstall,
@@ -25,7 +25,7 @@ import {
     updateAvailable,
     updateChecking,
     updateMessage,
-} from '@/lib/pwa';
+} from '@beedywool/kit/lib/pwa';
 
 const route = useRoute();
 const router = useRouter();

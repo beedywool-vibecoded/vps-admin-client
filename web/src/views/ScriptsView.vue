@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import Icon from '@/components/Icon.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import StatusDot from '@/components/StatusDot.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
 import { api, streamScript, type Script, type ScriptRun } from '@/lib/api';
-import { ago, dateTime } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
-import type { ShapeKind } from '@/lib/shapes';
+import { ago, dateTime } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
+import type { ShapeKind } from '@beedywool/kit/lib/shapes';
 
 const scripts = ref<Script[]>([]);
 const runs = ref<ScriptRun[]>([]);

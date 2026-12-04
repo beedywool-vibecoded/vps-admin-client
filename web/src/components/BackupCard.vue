@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // Google Drive backups: rclone token, mount, and scheduled encrypted archives.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import Icon from '@/components/Icon.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
-import M3Select from '@/components/M3Select.vue';
-import M3Switch from '@/components/M3Switch.vue';
-import SkeletonBlock from '@/components/SkeletonBlock.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
+import SkeletonBlock from '@beedywool/kit/components/SkeletonBlock.vue';
 import StatusDot from '@/components/StatusDot.vue';
 import { api, type BackupStatus } from '@/lib/api';
-import { bytes, dateTime } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { bytes, dateTime } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const st = ref<BackupStatus | null>(null);
 const loading = ref(true);

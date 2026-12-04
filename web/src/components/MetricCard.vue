@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import RollingText from './RollingText.vue';
-import M3Shape from './M3Shape.vue';
+import RollingText from '@beedywool/kit/components/RollingText.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
 import WaveProgress from './WaveProgress.vue';
-import type { ShapeKind } from '@/lib/shapes';
+import type { ShapeKind } from '@beedywool/kit/lib/shapes';
 
 // compact: the smaller size of the widget bar. Without percent there is no progress line.
 defineProps<{

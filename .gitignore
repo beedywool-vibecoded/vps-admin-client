@@ -1,3 +1,5 @@
 node_modules/
 web/dist/
 .env
+# Agent screenshots, per version (CLAUDE.md)
+screenshots/

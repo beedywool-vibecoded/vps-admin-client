@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Runs a linked script and streams its output.
 import { nextTick, ref, watch } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import Icon from './Icon.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import { api, streamScript, type Script } from '@/lib/api';
-import { toastError } from '@/lib/ui';
+import { toastError } from '@beedywool/kit/lib/ui';
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ script: Script | null }>();

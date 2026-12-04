@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
-import M3Switch from '@/components/M3Switch.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
 import StatusDot from '@/components/StatusDot.vue';
 import EnvEditor from '@/components/EnvEditor.vue';
 import EnvTarget from '@/components/EnvTarget.vue';
-import AppTabs, { type AppTab } from '@/components/AppTabs.vue';
-import M3Grow from '@/components/M3Grow.vue';
-import M3Select from '@/components/M3Select.vue';
+import AppTabs, { type AppTab } from '@beedywool/kit/components/AppTabs.vue';
+import M3Grow from '@beedywool/kit/components/M3Grow.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
 import M3Checkbox from '@/components/M3Checkbox.vue';
 import BuildCommands from '@/components/BuildCommands.vue';
 import AccessPicker from '@/components/AccessPicker.vue';
@@ -27,9 +26,10 @@ import {
 } from '@/lib/api';
 import { BUILD_LABEL, STATUS_LABEL, appChip, depTone } from '@/lib/deploys';
 import { phone } from '@/lib/media';
-import M3Menu, { type MenuItem } from '@/components/M3Menu.vue';
-import { ago, dateTime } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
+import { ago, dateTime } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const props = defineProps<{ id: string }>();
 const route = useRoute();

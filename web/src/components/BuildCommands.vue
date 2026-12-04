@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Overrides of the generated build. Empty fields keep the placeholder defaults.
 import { computed } from 'vue';
-import M3Expand from './M3Expand.vue';
+import M3Expand from '@beedywool/kit/components/M3Expand.vue';
 
 export interface Commands {
     installCmd: string;

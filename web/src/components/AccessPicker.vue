@@ -2,8 +2,8 @@
 // How an app is reached, limited to what the server has: public domain via the proxy,
 // VPN-only, Tailscale, or 127.0.0.1.
 import { computed, onMounted, ref } from 'vue';
-import M3Select from './M3Select.vue';
-import Icon from './Icon.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import { api, type AccessMode, type ServerSetup } from '@/lib/api';
 
 const access = defineModel<AccessMode>('access', { required: true });

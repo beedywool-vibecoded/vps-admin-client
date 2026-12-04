@@ -4,12 +4,12 @@
 // gives back stays on the phone (lib/servers.ts). First screen when no server is paired yet.
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import AppMark from '@/components/AppMark.vue';
-import Icon from '@/components/Icon.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import AppMark from '@beedywool/kit/components/AppMark.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { pairServer } from '@/lib/api';
 import { addServer, normalizeUrl, servers } from '@/lib/servers';
-import { toast } from '@/lib/ui';
+import { toast } from '@beedywool/kit/lib/ui';
 import { APP } from '@/app';
 
 const router = useRouter();

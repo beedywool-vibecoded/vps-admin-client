@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Picks the icon of a container group; shared with every admin and the app.
 import { ref } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import Icon from './Icon.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import { appearance } from '@/lib/appearance';
 import { GROUP_ICONS, setGroupIcon } from '@/lib/groupIcons';
-import { toastError } from '@/lib/ui';
+import { toastError } from '@beedywool/kit/lib/ui';
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ project: string }>();

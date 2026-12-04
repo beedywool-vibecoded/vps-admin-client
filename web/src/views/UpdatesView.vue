@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { serverTarget } from '@/lib/api';
 import { computed, onMounted, ref } from 'vue';
-import M3Shape from '@/components/M3Shape.vue';
-import M3Expand from '@/components/M3Expand.vue';
-import SwitchRow from '@/components/SwitchRow.vue';
-import Icon from '@/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import M3Expand from '@beedywool/kit/components/M3Expand.vue';
+import SwitchRow from '@beedywool/kit/components/SwitchRow.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import RebootDialog from '@/components/RebootDialog.vue';
 import { api, type Check, type UpdateStatus } from '@/lib/api';
-import { ago, dateTime } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { ago, dateTime } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const st = ref<UpdateStatus | null>(null);
 const packages = ref<Check | null>(null);

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // Live resources in a bar on the right of wide screens. Each widget can be hidden.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import Icon from './Icon.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import M3Checkbox from './M3Checkbox.vue';
-import M3Dialog from './M3Dialog.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
 import MetricCard from './MetricCard.vue';
 import { api, type Container, type Security, type UpdateStatus } from '@/lib/api';
 import { session } from '@/lib/session';
 import { barOpen, setVisible, visible, WIDGETS } from '@/lib/widgets';
-import { bytes, duration, pct, rate } from '@/lib/format';
+import { bytes, duration, pct, rate } from '@/lib/vpsFormat';
 
 const editing = ref(false);
 const containers = ref<Container[] | null>(null);

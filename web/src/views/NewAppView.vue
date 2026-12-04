@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
-import M3Switch from '@/components/M3Switch.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
 import EnvEditor from '@/components/EnvEditor.vue';
 import EnvTarget from '@/components/EnvTarget.vue';
-import M3Select from '@/components/M3Select.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
 import BuildCommands, { type Commands } from '@/components/BuildCommands.vue';
 import AccessPicker from '@/components/AccessPicker.vue';
 import {
@@ -20,8 +20,8 @@ import {
     type Repo,
 } from '@/lib/api';
 import { BUILD_LABEL, slugify, suggestDomain } from '@/lib/deploys';
-import { ago } from '@/lib/format';
-import { toastError } from '@/lib/ui';
+import { ago } from '@/lib/vpsFormat';
+import { toastError } from '@beedywool/kit/lib/ui';
 
 const router = useRouter();
 const gh = ref<GitHubStatus | null>(null);

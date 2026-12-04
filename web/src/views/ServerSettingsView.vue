@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Slider from '@/components/M3Slider.vue';
-import M3Switch from '@/components/M3Switch.vue';
-import M3Menu from '@/components/M3Menu.vue';
-import CollapsibleCard from '@/components/CollapsibleCard.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Slider from '@beedywool/kit/components/M3Slider.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
+import M3Menu from '@beedywool/kit/components/M3Menu.vue';
+import CollapsibleCard from '@beedywool/kit/components/CollapsibleCard.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
 import {
     appearance,
     loadAppearance,
@@ -16,11 +16,12 @@ import {
     backgroundUrl,
 } from '@/lib/appearance';
 import { api, type AlertSettings, type AuditEntry, type Device, type ServerSetup, type Tool } from '@/lib/api';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import StatusDot from '@/components/StatusDot.vue';
 import { current as currentServer, removeServer } from '@/lib/servers';
-import { ago, dateTime } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { ago, dateTime } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const router = useRouter();
 // Rerunning the installer repairs the service without touching the data.
@@ -382,7 +383,7 @@ onMounted(async () => {
                             :step="0.05"
                             :format="(v) => `${Math.round(v * 100)}%`"
                             @update:model-value="appearance.opacity = $event"
-                            @commit="commitOpacity"
+                            @change="commitOpacity"
                         />
                     </div>
                     <p class="muted small" style="margin: 0">JPEG, PNG or WebP, up to 8 MB.</p>

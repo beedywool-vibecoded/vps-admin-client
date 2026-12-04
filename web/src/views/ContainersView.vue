@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import Icon from '@/components/Icon.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import StatusDot, { type Tone } from '@/components/StatusDot.vue';
-import M3Menu, { type MenuItem } from '@/components/M3Menu.vue';
+import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
 import LogViewer from '@/components/LogViewer.vue';
 import ScriptRunDialog from '@/components/ScriptRunDialog.vue';
 import RebuildDialog from '@/components/RebuildDialog.vue';
 import GroupBadge from '@/components/GroupBadge.vue';
 import IconPicker from '@/components/IconPicker.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
-import M3Switch from '@/components/M3Switch.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
 import { appearance } from '@/lib/appearance';
 import { groupTitle, setGroupTitle } from '@/lib/groupIcons';
 import { openGroups, toggleGroup } from '@/lib/openGroups';
 import { api, type Container, type ContainerStats, type Script } from '@/lib/api';
-import { bytes, image } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { bytes, image } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const list = ref<Container[]>([]);
 const stats = ref<Record<string, ContainerStats>>({});

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Secrets never come back from the server; existing ones show as "unchanged" until retyped.
-import Icon from './Icon.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import M3Checkbox from './M3Checkbox.vue';
 import type { EnvVar } from '@/lib/api';
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // The badge of a container group: its chosen icon, or a Material shape by default.
 import { computed } from 'vue';
-import Icon, { type IconName } from './Icon.vue';
-import M3Shape from './M3Shape.vue';
+import Icon, { type IconName } from '@beedywool/kit/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
 import { appearance } from '@/lib/appearance';
-import type { ShapeKind } from '@/lib/shapes';
+import type { ShapeKind } from '@beedywool/kit/lib/shapes';
 
 const props = defineProps<{ project: string; index: number; size?: number }>();
 const SHAPES: ShapeKind[] = ['cookie', 'clover', 'sunny', 'flower'];

@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import M3Grow from '@/components/M3Grow.vue';
+import M3Grow from '@beedywool/kit/components/M3Grow.vue';
 import MetricCard from '@/components/MetricCard.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import Icon from '@/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import StatusDot, { type Tone } from '@/components/StatusDot.vue';
 import UsageChart from '@/components/UsageChart.vue';
 import RebootDialog from '@/components/RebootDialog.vue';
 import GroupBadge from '@/components/GroupBadge.vue';
-import { appearance } from '@/lib/appearance';
 import { groupTitle } from '@/lib/groupIcons';
 import { openGroups, toggleGroup } from '@/lib/openGroups';
 import { api, type Container, type Point, type Security, type Service, type UpdateStatus } from '@/lib/api';
 import { session } from '@/lib/session';
 import { barShown } from '@/lib/widgets';
-import { bytes, image, pct, rate } from '@/lib/format';
-import { toastError } from '@/lib/ui';
+import { bytes, image, pct, rate } from '@/lib/vpsFormat';
+import { toastError } from '@beedywool/kit/lib/ui';
 import { phone } from '@/lib/media';
 
 const span = ref<'1h' | '24h'>('1h');
@@ -98,10 +97,6 @@ function tone(c: Container): Tone {
     if (c.health === 'unhealthy' || c.state === 'restarting' || c.state === 'dead') return 'bad';
     if (c.state !== 'running') return 'idle';
     return c.health === 'starting' ? 'warn' : 'ok';
-}
-function groupTone(g: Group): Tone {
-    const t = g.items.map(tone);
-    return t.includes('bad') ? 'bad' : t.includes('warn') ? 'warn' : t.every((x) => x === 'idle') ? 'idle' : 'ok';
 }
 
 async function loadHistory() {

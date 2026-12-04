@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Log dialog for a service or a container, with refresh and follow.
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import Icon from './Icon.vue';
-import M3Switch from './M3Switch.vue';
-import ShapeLoader from './ShapeLoader.vue';
-import { toastError } from '@/lib/ui';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
+import { toastError } from '@beedywool/kit/lib/ui';
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ title: string; load: () => Promise<string> }>();

@@ -1,4 +1,5 @@
-# Step 1: build the PWA
+# Step 1: build the PWA (the kit, @beedywool/kit, comes from its GitHub release tarball: no git and
+# no token; it needs Node 24)
 FROM node:24-alpine AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./

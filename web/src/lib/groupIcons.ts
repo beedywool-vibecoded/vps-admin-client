@@ -1,5 +1,5 @@
 // Icons for container groups, shared with everyone via the server appearance.
-import type { IconName } from '@/components/Icon.vue';
+import type { IconName } from '@beedywool/kit/components/Icon.vue';
 import { appearance, type Appearance } from './appearance';
 import { request } from './api';
 

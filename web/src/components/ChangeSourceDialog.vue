@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // Points an existing app at another repository, e.g. after a move to an organization.
 import { computed, ref, watch } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import M3Select from './M3Select.vue';
-import Icon from './Icon.vue';
-import ShapeLoader from './ShapeLoader.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { api, type Installation, type Repo } from '@/lib/api';
-import { ago } from '@/lib/format';
+import { ago } from '@/lib/vpsFormat';
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ repo: string; branch: string; external?: boolean }>();
@@ -17,7 +17,7 @@ const installations = ref<Installation[]>([]);
 const query = ref('');
 const account = ref('all');
 const picked = ref<Repo | null>(null);
-const branch = ref('');
+const pickedBranch = ref('');
 const branches = ref<string[]>([]);
 const loading = ref(false);
 const problem = ref('');
@@ -44,7 +44,7 @@ const shown = computed(() => {
         .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 });
 const branchOptions = computed(() =>
-    [...new Set([branch.value, ...branches.value].filter(Boolean))].map((b) => ({ value: b, label: b }))
+    [...new Set([pickedBranch.value, ...branches.value].filter(Boolean))].map((b) => ({ value: b, label: b }))
 );
 // A transferred repo changes owner, so the stored name no longer shows up in the App's list.
 const missing = computed(
@@ -60,15 +60,16 @@ function loadBranches(r: Repo, keep: string) {
         .then((res) => {
             if (picked.value?.fullName !== r.fullName) return;
             branches.value = res.branches;
-            if (keep && res.branches.includes(keep)) branch.value = keep;
-            else if (res.branches.length && !res.branches.includes(branch.value)) branch.value = res.branches[0]!;
+            if (keep && res.branches.includes(keep)) pickedBranch.value = keep;
+            else if (res.branches.length && !res.branches.includes(pickedBranch.value))
+                pickedBranch.value = res.branches[0]!;
         })
         .catch(() => {});
 }
 
 function pick(r: Repo) {
     picked.value = r;
-    branch.value = r.defaultBranch;
+    pickedBranch.value = r.defaultBranch;
     loadBranches(r, r.defaultBranch);
 }
 
@@ -89,10 +90,10 @@ watch(open, async (v) => {
         const cur = list.repos.find((r) => r.fullName.toLowerCase() === props.repo.toLowerCase());
         if (cur) {
             picked.value = cur;
-            branch.value = props.branch || cur.defaultBranch;
-            loadBranches(cur, branch.value);
+            pickedBranch.value = props.branch || cur.defaultBranch;
+            loadBranches(cur, pickedBranch.value);
         } else {
-            branch.value = '';
+            pickedBranch.value = '';
         }
     } catch (e) {
         problem.value = e instanceof Error ? e.message : String(e);
@@ -117,10 +118,10 @@ async function usePublic() {
 }
 
 function change() {
-    if (!picked.value || !branch.value.trim()) return;
+    if (!picked.value || !pickedBranch.value.trim()) return;
     emit('change', {
         repo: picked.value.fullName,
-        branch: branch.value.trim(),
+        branch: pickedBranch.value.trim(),
         external: picked.value.installationId === 0,
     });
 }
@@ -200,7 +201,7 @@ function change() {
                 <p v-if="picked?.installationId === 0" class="muted small">
                     Using public repository <code>{{ picked.fullName }}</code>. Automatic deploys stay off.
                 </p>
-                <M3Select v-if="picked" v-model="branch" label="Branch" :options="branchOptions" />
+                <M3Select v-if="picked" v-model="pickedBranch" label="Branch" :options="branchOptions" />
             </template>
         </div>
         <template #actions>
@@ -208,7 +209,7 @@ function change() {
             <button
                 class="btn btn-filled st"
                 type="button"
-                :disabled="loading || !picked || !branch.trim()"
+                :disabled="loading || !picked || !pickedBranch.trim()"
                 @click="change"
             >
                 Change source

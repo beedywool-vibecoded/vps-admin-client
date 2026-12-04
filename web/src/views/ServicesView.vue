@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Menu, { type MenuItem } from '@/components/M3Menu.vue';
-import SkeletonBlock from '@/components/SkeletonBlock.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
+import SkeletonBlock from '@beedywool/kit/components/SkeletonBlock.vue';
 import StatusDot, { type Tone } from '@/components/StatusDot.vue';
 import LogViewer from '@/components/LogViewer.vue';
 import { api, type Service } from '@/lib/api';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 type Filter = 'all' | 'running' | 'failed' | 'inactive';
 const route = useRoute();

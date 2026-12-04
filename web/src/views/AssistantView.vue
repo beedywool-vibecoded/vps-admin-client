@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import M3Switch from '@/components/M3Switch.vue';
-import M3Dialog from '@/components/M3Dialog.vue';
-import M3Select from '@/components/M3Select.vue';
-import M3Expand from '@/components/M3Expand.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
+import M3Expand from '@beedywool/kit/components/M3Expand.vue';
 import {
     api,
     streamConversation,
@@ -19,8 +19,9 @@ import {
 } from '@/lib/api';
 import { markdown } from '@/lib/markdown';
 import { session } from '@/lib/session';
-import { ago } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { ago } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const props = defineProps<{ id?: string }>();
 const router = useRouter();

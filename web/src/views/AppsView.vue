@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import Icon from '@/components/Icon.vue';
-import M3Shape from '@/components/M3Shape.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { api, type AppView, type GitHubStatus } from '@/lib/api';
 import { BUILD_LABEL, STATUS_LABEL, appChip } from '@/lib/deploys';
-import { ago } from '@/lib/format';
-import { confirm, toast, toastError } from '@/lib/ui';
-import type { ShapeKind } from '@/lib/shapes';
+import { ago } from '@/lib/vpsFormat';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
+import type { ShapeKind } from '@beedywool/kit/lib/shapes';
 
 const route = useRoute();
 const apps = ref<AppView[]>([]);

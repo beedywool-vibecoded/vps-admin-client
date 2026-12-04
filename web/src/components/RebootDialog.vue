@@ -2,11 +2,11 @@
 import { serverTarget } from '@/lib/api';
 // Typing the server name guards against rebooting the wrong one; then wait for the agent.
 import { ref } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import ShapeLoader from './ShapeLoader.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { api } from '@/lib/api';
 import { session } from '@/lib/session';
-import { toast, toastError } from '@/lib/ui';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const open = defineModel<boolean>({ required: true });
 const typed = ref('');

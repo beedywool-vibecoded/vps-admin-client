@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import M3Shape from '@/components/M3Shape.vue';
-import Icon from '@/components/Icon.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import M3Shape from '@beedywool/kit/components/M3Shape.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { api, type Check, type Security } from '@/lib/api';
-import { ago } from '@/lib/format';
-import { toastError } from '@/lib/ui';
+import { ago } from '@/lib/vpsFormat';
+import { toastError } from '@beedywool/kit/lib/ui';
 
 const report = ref<Security | null>(null);
 const loading = ref(false);

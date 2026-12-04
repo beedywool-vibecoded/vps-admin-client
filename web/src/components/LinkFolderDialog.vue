@@ -2,11 +2,11 @@
 // Ties an existing compose folder to its GitHub repo; pushes then fast-forward it and
 // run docker compose up.
 import { computed, ref, watch } from 'vue';
-import M3Dialog from './M3Dialog.vue';
-import M3Select from './M3Select.vue';
-import M3Switch from './M3Switch.vue';
+import M3Dialog from '@beedywool/kit/components/M3Dialog.vue';
+import M3Select from '@beedywool/kit/components/M3Select.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
 import { api, type Repo } from '@/lib/api';
-import { toast, toastError } from '@/lib/ui';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ project: string; dir?: string }>();

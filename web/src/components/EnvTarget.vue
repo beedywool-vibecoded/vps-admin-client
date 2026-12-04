@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Variables go to the app's environment or to a file in the deployed folder (some
 // compose files read a real .env).
-import M3Switch from './M3Switch.vue';
+import M3Switch from '@beedywool/kit/components/M3Switch.vue';
 
 const file = defineModel<boolean>('file', { required: true });
 const path = defineModel<string>('path', { required: true });

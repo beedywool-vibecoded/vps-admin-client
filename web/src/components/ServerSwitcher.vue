@@ -3,7 +3,7 @@
 // add another, or manage them. The dot is the live state of the current server.
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import Icon from './Icon.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
 import { current, selectServer, servers, hostOf } from '@/lib/servers';
 
 defineProps<{ live: boolean; label: string }>();

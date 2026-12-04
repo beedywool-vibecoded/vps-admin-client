@@ -16,7 +16,7 @@
 <img src="https://img.shields.io/badge/serveurs-plusieurs-4F378B?style=flat-square" alt="Plusieurs serveurs">
 <img src="https://img.shields.io/badge/backend-aucun-4A4458?style=flat-square" alt="Aucun backend">
 <img src="https://img.shields.io/badge/hors_ligne-copies_par_serveur-633B48?style=flat-square" alt="Copies hors ligne par serveur">
-<img src="https://img.shields.io/badge/tests-10_web-0cce6b?style=flat-square" alt="Tests">
+<img src="https://img.shields.io/badge/tests-5_web-0cce6b?style=flat-square" alt="Tests">
 
 <br>
 <br>
@@ -122,7 +122,7 @@
 **Material 3 Expressive**
 
 - Material You (couleur de base), thème clair, sombre ou système
-- Formes, ressorts et pliages du [modèle d'app](https://github.com/beedywool-vibecoded/app-template)
+- Formes, ressorts et pliages du [kit commun](https://github.com/beedywool-vibecoded/kit)
 - Thème partagé par le [Launcher](https://github.com/beedywool-vibecoded/launcher)
 
 </td>
@@ -200,10 +200,10 @@ et appaire `http://localhost:7171`.
 
 <br>
 
-- `sh tools/build-icons.sh` après avoir ajouté un nom dans `Icon.vue`.
+- `cd web && npm run icons` après avoir ajouté un nom dans `web/src/icons.ts`.
 - `node tools/build-app-icons.mjs` pour le favicon et les icônes PWA.
 - `python3 tools/readme-assets.py <dossier de captures>` reconstruit les visuels de ce README.
-- Les règles de design sont dans [docs/design.md](docs/design.md), le partage du thème dans [docs/theme-sharing.md](docs/theme-sharing.md).
+- L'interface commune (cadre, composants, styles, service worker) vient du kit [`@beedywool/kit`](https://github.com/beedywool-vibecoded/kit) ; ses règles de design sont dans son [docs/design.md](https://github.com/beedywool-vibecoded/kit/blob/main/docs/design.md), le partage du thème dans [docs/theme-sharing.md](docs/theme-sharing.md).
 
 </details>
 

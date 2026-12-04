@@ -2,11 +2,12 @@
 import { useRouter } from 'vue-router';
 import { computed, onMounted, ref } from 'vue';
 import { phone } from '@/lib/media';
-import M3Menu, { type MenuItem } from '@/components/M3Menu.vue';
-import Icon from '@/components/Icon.vue';
-import ShapeLoader from '@/components/ShapeLoader.vue';
+import M3Menu, { type MenuItem } from '@beedywool/kit/components/M3Menu.vue';
+import Icon from '@beedywool/kit/components/Icon.vue';
+import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import { api, type ProxyReport, type ProxySite } from '@/lib/api';
-import { confirm, toast, toastError } from '@/lib/ui';
+import { confirm } from '@/lib/panelConfirm';
+import { toast, toastError } from '@beedywool/kit/lib/ui';
 
 const rep = ref<ProxyReport | null>(null);
 const loading = ref(true);
