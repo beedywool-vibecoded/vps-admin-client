@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Settings: "This server" (the panel's settings of the current server: background, devices, alerts,
 // audit log…) and "This app" (this phone: theme, the paired servers, app lock, install, updates).
-// The panel has no paired servers and no app lock: "This app" keeps the theme, install and updates,
+// The panel has no paired servers and no app lock: "This browser" keeps the theme, install and updates,
 // and the title gets Sign out.
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -35,7 +35,7 @@ const route = useRoute();
 const router = useRouter();
 const TABS = [
     { id: 'server', label: 'This server', icon: 'server' as const },
-    { id: 'app', label: 'This app', icon: 'phone' as const },
+    { id: 'app', label: PANEL ? 'This browser' : 'This app', icon: PANEL ? ('devices' as const) : ('phone' as const) },
 ];
 const tab = ref(route.query.tab === 'app' || !current.value ? 'app' : 'server');
 watch(tab, (t) => void router.replace({ query: t === 'app' ? { tab: 'app' } : {} }));
