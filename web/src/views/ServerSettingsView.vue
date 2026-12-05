@@ -23,7 +23,6 @@ import { ago, dateTime } from '@/lib/vpsFormat';
 import { confirm } from '@/lib/panelConfirm';
 import { toast, toastError } from '@beedywool/kit/lib/ui';
 import { PANEL } from '@/lib/mode';
-import { passkeysSupported, registerPasskey } from '@/lib/passkey';
 import { toLogin } from '@/lib/panelAuth';
 
 const router = useRouter();
@@ -297,21 +296,6 @@ async function revoke(d: Device) {
         await loadDevices();
     } catch (e) {
         toastError(e);
-    }
-}
-
-// Panel: another passkey for this browser's device (a second authenticator, a phone's)
-const addingKey = ref(false);
-async function addPasskey() {
-    addingKey.value = true;
-    try {
-        await registerPasskey();
-        toast('Passkey added');
-        await loadDevices();
-    } catch (e) {
-        if (!(e instanceof DOMException && e.name === 'NotAllowedError')) toastError(e);
-    } finally {
-        addingKey.value = false;
     }
 }
 
@@ -626,16 +610,6 @@ onMounted(async () => {
             title="Devices"
             :summary="`${devices.length} device${devices.length === 1 ? '' : 's'}`"
         >
-            <template v-if="PANEL" #actions>
-                <button
-                    class="btn btn-tonal st"
-                    type="button"
-                    :disabled="addingKey || !passkeysSupported()"
-                    @click="addPasskey"
-                >
-                    <Icon name="key" :size="18" /> Add a passkey
-                </button>
-            </template>
             <p class="muted small" style="margin: 0 0 8px">
                 To add a phone or another browser, run <code>sudo vps-admin pair</code> on the server and enter the code
                 there.

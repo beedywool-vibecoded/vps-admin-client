@@ -7,6 +7,7 @@
 // server's name (a switcher in the client) and the OS chip in the top bar, the Widgets button at its
 // end, and the widget bar beside the content on wide screens (overlay: a flex item of the shell,
 // after the content).
+import { pageKey as keyOf } from '@beedywool/kit/lib/settingsTabs';
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AppShell from '@beedywool/kit/components/AppShell.vue';
@@ -34,7 +35,10 @@ const ready = computed(() => route.matched.length > 0);
 // A page without the shell: the client's first pairing, the panel's sign-in
 const bare = computed(() => (PANEL ? route.meta.public === true : !servers.list.length));
 // Switching conversations keeps the assistant view mounted; other routes swap pages
-const pageKey = computed(() => `${current.value?.id ?? ''}:${route.name === 'assistant' ? '/assistant' : route.path}`);
+// The settings tabs share one page (meta.tabs): switching a tab glides inside it
+const pageKey = computed(
+    () => `${current.value?.id ?? ''}:${route.name === 'assistant' ? '/assistant' : keyOf(route)}`
+);
 
 // Forgot PIN: there is no account to sign out of, the servers and their tokens go instead
 const confirmForgot = () =>

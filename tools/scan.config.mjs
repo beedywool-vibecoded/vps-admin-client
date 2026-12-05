@@ -1,7 +1,7 @@
 // The client's part of the kit's jump scan and alignment check (node_modules/@beedywool/kit/tools): the
 // pages to play and the toolbars to measure. Run against the built client (cd web && npm run build &&
 // npx vite preview --port 8080, or the Caddy container):
-//   npm run jumpscan -- http://localhost:8080 [--only overview,settings]
+//   npm run jumpscan -- http://localhost:8080 [--only overview,settings-servers]
 //   npm run aligncheck -- http://localhost:8080
 // No real VPS Admin server is ever reached: one fake server (https://demo.invalid, a fake token) is
 // paired in a fresh profile and answered from the fixtures below; every other origin is aborted.
@@ -195,14 +195,27 @@ async function offline(ctx, BASE) {
 }
 
 const scroll = (settle) => async (p) => p.mouse.wheel(0, 1600).then(() => settle(p));
-const PAGES = ['/', '/containers', '/services', '/security', '/updates', '/settings'];
+const PAGES = [
+    '/',
+    '/containers',
+    '/services',
+    '/security',
+    '/updates',
+    '/settings',
+    '/settings/servers',
+    '/settings/server',
+];
 
 export default {
     port: 8080,
 
     jumpscan: ({ BASE, settle }) => ({
         context: (ctx) => offline(ctx, BASE),
-        scenarios: PAGES.map((path) => ({ name: path.slice(1) || 'overview', path, run: scroll(settle) })),
+        scenarios: PAGES.map((path) => ({
+            name: path.slice(1).replaceAll('/', '-') || 'overview',
+            path,
+            run: scroll(settle),
+        })),
     }),
 
     aligncheck: ({ BASE }) => ({

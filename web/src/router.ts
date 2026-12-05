@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { afterPageLeave } from '@beedywool/kit/lib/pageLeave';
+import { pageKey } from '@beedywool/kit/lib/settingsTabs';
 import { servers } from './lib/servers';
 import { PANEL } from './lib/mode';
 import { requireSession } from './lib/panelAuth';
@@ -79,10 +80,11 @@ export const router = createRouter({
             meta: { title: 'Backups' },
         },
         {
-            path: '/settings',
+            // meta.tabs: one page whatever its tab (/settings/servers), see pageKey
+            path: '/settings/:tab?',
             name: 'settings',
             component: () => import('./views/SettingsView.vue'),
-            meta: { title: 'Settings' },
+            meta: { title: 'Settings', tabs: true },
         },
         {
             path: '/components',
@@ -92,9 +94,10 @@ export const router = createRouter({
         },
         { path: '/:pathMatch(.*)*', redirect: '/' },
     ],
-    // A new page: scroll once the old one has faded out, so it never jumps while leaving
+    // A new page: scroll once the old one has faded out, so it never jumps while leaving. Another tab
+    // of the same page keeps the scroll (TabPanels glides it).
     scrollBehavior: (to, from, saved) =>
-        to.path === from.path ? undefined : afterPageLeave().then(() => saved ?? { top: 0 }),
+        pageKey(to) === pageKey(from) ? undefined : afterPageLeave().then(() => saved ?? { top: 0 }),
 });
 
 // Panel: signed in first. Client: no server yet, everything leads to pairing (settings stay
@@ -105,4 +108,11 @@ router.beforeEach((to) =>
         : !servers.list.length && to.name !== 'add' && to.name !== 'settings'
           ? { name: 'add' }
           : true
+);
+
+// The old tabs: ?tab=app was "This app" (the paired servers in the client, the theme in the panel)
+router.beforeEach((to) =>
+    to.name === 'settings' && to.query.tab === 'app'
+        ? { path: PANEL ? '/settings' : '/settings/servers', replace: true }
+        : true
 );

@@ -17,17 +17,17 @@ The client has **no backend**: the servers, their tokens and the settings live o
 Everything else is shared. Keep it that way: never copy a page for one mode; a small `PANEL` check
 (`import { PANEL } from '@/lib/mode'`) where a page really differs.
 
-| File                                               | Client                                                | Panel                                                    |
-| -------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| `lib/mode.ts`                                      | `PANEL = false` (`import.meta.env.MODE`, tree-shaken) | `PANEL = true` (`vite --mode panel`)                     |
-| `lib/connection.ts` (pure, tested in both modes)   | server origin, `Authorization: Bearer`, no cookie     | same origin, cookie, `X-VPS-Admin: 1` on every change    |
-| `lib/servers.ts`                                   | paired servers in localStorage                        | one fixed server (`HERE`, url `''`), nothing stored      |
-| `lib/panelAuth.ts`, `lib/passkey.ts`               | unused                                                | session check before each first page, sign-out, passkeys |
-| `router.ts`                                        | `/add` (pairing), redirect there with no server       | `/login` (`meta.public`), the agent's session required   |
-| `main.ts`                                          | `lock: true`, 401 = toast pointing to Settings        | no app lock, 401 = back to `/login`                      |
-| `App.vue`, `components/ServerSwitcher.vue`         | switcher menu (`menu`)                                | the server's name only                                   |
-| `views/SettingsView.vue`, `ServerSettingsView.vue` | Servers and App lock cards                            | Sign out, Add a passkey, removing this browser signs out |
-| `views/AddServerView.vue` / `views/LoginView.vue`  | pairing a server                                      | the panel's sign-in                                      |
+| File                                               | Client                                                | Panel                                                                  |
+| -------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| `lib/mode.ts`                                      | `PANEL = false` (`import.meta.env.MODE`, tree-shaken) | `PANEL = true` (`vite --mode panel`)                                   |
+| `lib/connection.ts` (pure, tested in both modes)   | server origin, `Authorization: Bearer`, no cookie     | same origin, cookie, `X-VPS-Admin: 1` on every change                  |
+| `lib/servers.ts`                                   | paired servers in localStorage                        | one fixed server (`HERE`, url `''`), nothing stored                    |
+| `lib/panelAuth.ts`, `lib/passkey.ts`               | unused                                                | session check before each first page, sign-out, passkeys               |
+| `router.ts`                                        | `/add` (pairing), redirect there with no server       | `/login` (`meta.public`), the agent's session required                 |
+| `main.ts`                                          | `lock: true`, 401 = toast pointing to Settings        | no app lock, 401 = back to `/login`                                    |
+| `App.vue`, `components/ServerSwitcher.vue`         | switcher menu (`menu`)                                | the server's name only                                                 |
+| `views/SettingsView.vue`, `ServerSettingsView.vue` | Servers tab, the app lock in General                  | Account tab (Add a passkey, Sign out), removing this browser signs out |
+| `views/AddServerView.vue` / `views/LoginView.vue`  | pairing a server                                      | the panel's sign-in                                                    |
 
 The widget bar, the PWA (service worker, install, updates) and every page are in both. In the panel,
 `sw.js` keeps no API answers (its saved-copy route only matches other origins).

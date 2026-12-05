@@ -21,7 +21,7 @@ setUnauthorizedHandler((s) => {
     warned = s.id;
     toast(`${s.name} no longer knows this phone. Remove it in Settings, then pair it again.`, true, {
         label: 'Settings',
-        run: () => void router.push('/settings?tab=app'),
+        run: () => void router.push('/settings/servers'),
     });
 });
 
@@ -31,7 +31,7 @@ setUnauthorizedHandler((s) => {
 // Both builds keep their own API client (lib/api.ts), so the kit's `api` isn't configured.
 const app = createApp(App)
     .use(router)
-    .use(kit, { app: APP, mark: MARK, icons: ICONS, router, theme: THEME, lock: !PANEL });
+    .use(kit, { app: APP, mark: MARK, icons: ICONS, router, theme: THEME, lock: !PANEL, settings: { auth: false } });
 // The tab names the server too: "Containers · Paris · VPS Admin" (after the kit's title), and again
 // once the server has said its name
 const title = () => {
