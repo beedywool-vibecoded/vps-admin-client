@@ -11,6 +11,7 @@ import { api, type BackupStatus } from '@/lib/api';
 import { bytes, dateTime } from '@/lib/vpsFormat';
 import { confirm } from '@/lib/panelConfirm';
 import { toast, toastError } from '@beedywool/kit/lib/ui';
+import { useLoadState } from '@beedywool/kit/lib/loadState';
 
 const st = ref<BackupStatus | null>(null);
 const loading = ref(true);
@@ -214,13 +215,16 @@ function saveSchedule() {
         'Backup settings saved'
     );
 }
+// The skeleton only on the first load, when slow (the kit's load timing: design.md §11)
+const { phase, content: loaded } = useLoadState(() => !loading.value);
 </script>
 
 <template>
     <div class="backup-stack">
-        <section v-if="loading" class="card">
+        <section v-if="!loaded" class="card sk-frame" :class="{ shown: phase === 'skeleton' }">
             <SkeletonBlock kind="rows" :count="3" />
         </section>
+        <template v-else-if="loading" />
 
         <template v-else-if="st">
             <section v-if="st.warning" class="card warn-card">
@@ -535,6 +539,14 @@ function saveSchedule() {
 </template>
 
 <style scoped>
+/* A skeleton's card: its place kept, invisible, until the skeleton is due (the kit's load timing) */
+.sk-frame {
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+}
+.sk-frame.shown {
+    opacity: 1;
+}
 .backup-stack {
     display: flex;
     flex-direction: column;

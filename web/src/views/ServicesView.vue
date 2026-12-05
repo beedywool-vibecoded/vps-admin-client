@@ -9,6 +9,7 @@ import LogViewer from '@/components/LogViewer.vue';
 import { api, type Service } from '@/lib/api';
 import { confirm } from '@/lib/panelConfirm';
 import { toast, toastError } from '@beedywool/kit/lib/ui';
+import { useLoadState } from '@beedywool/kit/lib/loadState';
 
 type Filter = 'all' | 'running' | 'failed' | 'inactive';
 const route = useRoute();
@@ -100,6 +101,8 @@ async function act(s: Service, action: 'start' | 'stop' | 'restart') {
 }
 
 onMounted(load);
+// The skeleton only on the first load, when slow (the kit's load timing: design.md §11)
+const { content: loaded } = useLoadState(() => !loading.value);
 </script>
 
 <template>
@@ -134,8 +137,8 @@ onMounted(load);
         </div>
 
         <section class="card list">
-            <SkeletonBlock v-if="loading" kind="rows" :count="6" />
-            <p v-else-if="!shown.length" class="muted empty">No service matches.</p>
+            <SkeletonBlock v-if="!loaded" kind="rows" :count="6" class="sk-list" />
+            <p v-else-if="!loading && !shown.length" class="muted empty">No service matches.</p>
             <TransitionGroup name="list" tag="div" class="list-wrap">
                 <div v-for="s in shown" :key="s.name" class="row rise-in">
                     <StatusDot :tone="tone(s)" :label="s.active" />
@@ -179,6 +182,11 @@ onMounted(load);
 </template>
 
 <style scoped>
+/* Skeleton rows as tall as the real ones: no gap of its own, the rows' padding does it */
+.sk-list {
+    gap: 0;
+    padding: 0;
+}
 .search {
     width: min(360px, 100%);
 }
