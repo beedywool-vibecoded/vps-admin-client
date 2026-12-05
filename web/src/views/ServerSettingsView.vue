@@ -17,6 +17,8 @@ import {
 } from '@/lib/appearance';
 import { api, type AlertSettings, type AuditEntry, type Device, type ServerSetup, type Tool } from '@/lib/api';
 import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
+import LoadSwap from '@beedywool/kit/components/LoadSwap.vue';
+import SkeletonBlock from '@beedywool/kit/components/SkeletonBlock.vue';
 import StatusDot from '@/components/StatusDot.vue';
 import TokensCard from '@/components/TokensCard.vue';
 import { current as currentServer, removeServer } from '@/lib/servers';
@@ -479,129 +481,147 @@ onMounted(async () => {
             <p class="muted small lead">
                 What this server offers to publish apps · detected {{ setup ? ago(setup.environment.checked) : '…' }}
             </p>
-            <div v-if="!setup && !setupError" class="setup-grid" aria-busy="true">
-                <div v-for="n in 6" :key="n" class="tile skeleton" />
-                <span class="sr-only">Looking at the server…</span>
-            </div>
-            <p v-else-if="setupError" class="muted small">Could not read the server environment.</p>
-            <template v-else-if="setup">
-                <div class="setup-grid">
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon primary"><Icon name="globe" :size="20" /></span>
-                            <h3 class="tile-label">Panel</h3>
-                            <span class="chip" :class="setup.panel.access === 'public' ? 'chip-outline' : ''">{{
-                                accessLabel
-                            }}</span>
-                        </div>
-                        <div class="tile-value">
-                            <code class="plain">{{ setup.panel.url }}</code>
-                        </div>
-                        <div class="tile-sub muted small">
-                            <template v-if="setup.panel.webhookUrl"
-                                >GitHub webhooks through
-                                <code class="plain">{{ setup.panel.webhookUrl }}</code></template
-                            >
-                            <template v-else>GitHub webhooks arrive on this domain</template>
-                        </div>
-                    </article>
-
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon tertiary"><Icon name="apps" :size="20" /></span>
-                            <h3 class="tile-label">App domains</h3>
-                            <StatusDot
-                                :tone="domains.ok ? 'ok' : 'idle'"
-                                :label="domains.ok ? 'configured' : 'not configured'"
-                            />
-                        </div>
-                        <div class="tile-value">{{ domains.title }}</div>
-                        <div class="tile-sub muted small">{{ domains.detail }}</div>
-                    </article>
-
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon tertiary"><Icon name="security" :size="20" /></span>
-                            <h3 class="tile-label">Firewall</h3>
-                            <StatusDot
-                                :tone="setup.environment.ufw ? 'ok' : 'idle'"
-                                :label="setup.environment.ufw ? setup.environment.ufw : 'not installed'"
-                            />
-                        </div>
-                        <div class="tile-value">
-                            {{ setup.environment.ufw ? `ufw ${setup.environment.ufw}` : 'No firewall' }}
-                        </div>
-                        <div class="tile-sub muted small">
-                            nftables {{ setup.environment.nftables ? 'active' : 'not active' }}
-                        </div>
-                    </article>
-
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon"><Icon name="server" :size="20" /></span>
-                            <h3 class="tile-label">Reverse proxy</h3>
-                            <span v-if="activeProxy" class="chip">{{ activeProxy }}</span>
-                        </div>
-                        <div class="tool-list">
-                            <div v-for="t in proxyTools" :key="t.name" class="tool" :class="{ off: !t.tool.installed }">
-                                <StatusDot
-                                    :tone="!t.tool.installed ? 'idle' : t.tool.running ? 'ok' : 'warn'"
-                                    :label="
-                                        t.tool.installed ? (t.tool.running ? 'running' : 'stopped') : 'not installed'
-                                    "
-                                />
-                                <span class="tool-name">{{ t.name }}</span>
-                                <span class="tool-value muted small" :title="toolValue(t.tool)">{{
-                                    toolValue(t.tool)
+            <!-- The kit's load timing: nothing for 300 ms, then six tiles' skeleton, a cross-fade -->
+            <LoadSwap :ready="!!setup || !!setupError">
+                <template #skeleton>
+                    <SkeletonBlock kind="custom" class="setup-grid sk-grid">
+                        <span v-for="n in 6" :key="n" class="sk-bar tile-sk" />
+                    </SkeletonBlock>
+                </template>
+                <p v-if="setupError" class="muted small">Could not read the server environment.</p>
+                <template v-else-if="setup">
+                    <div class="setup-grid">
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon primary"><Icon name="globe" :size="20" /></span>
+                                <h3 class="tile-label">Panel</h3>
+                                <span class="chip" :class="setup.panel.access === 'public' ? 'chip-outline' : ''">{{
+                                    accessLabel
                                 }}</span>
                             </div>
-                            <div v-if="setup.environment.traefik" class="tool">
-                                <StatusDot tone="ok" label="running" />
-                                <span class="tool-name">Traefik</span>
-                                <span class="tool-value muted small">in Docker</span>
+                            <div class="tile-value">
+                                <code class="plain">{{ setup.panel.url }}</code>
                             </div>
-                        </div>
-                    </article>
-
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon primary"><Icon name="lock" :size="20" /></span>
-                            <h3 class="tile-label">Private networks</h3>
-                            <span class="chip">{{ networkUp ? `${networkUp} up` : 'none' }}</span>
-                        </div>
-                        <div class="tool-list">
-                            <div v-for="n in networks" :key="n.name" class="tool" :class="{ off: n.tone === 'idle' }">
-                                <StatusDot :tone="n.tone" :label="n.detail" />
-                                <span class="tool-name">{{ n.name }}</span>
-                                <span class="tool-value muted small" :title="n.detail">{{ n.detail }}</span>
+                            <div class="tile-sub muted small">
+                                <template v-if="setup.panel.webhookUrl"
+                                    >GitHub webhooks through
+                                    <code class="plain">{{ setup.panel.webhookUrl }}</code></template
+                                >
+                                <template v-else>GitHub webhooks arrive on this domain</template>
                             </div>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="tile">
-                        <div class="tile-head">
-                            <span class="tile-icon"><Icon name="containers" :size="20" /></span>
-                            <h3 class="tile-label">Docker</h3>
-                            <StatusDot
-                                :tone="setup.environment.docker ? 'ok' : 'idle'"
-                                :label="setup.environment.docker ? 'running' : 'not reachable'"
-                            />
-                        </div>
-                        <div class="tile-value">
-                            {{ setup.environment.docker ? `v${setup.environment.docker}` : 'Not reachable' }}
-                        </div>
-                        <div class="tile-sub muted small">Runs the published apps</div>
-                    </article>
-                </div>
-                <p class="setup-note muted small">
-                    <Icon name="info" :size="16" />
-                    <span>
-                        Rerun the installer to change how the panel is reached: <code>--tailscale</code> keeps it on the
-                        tailnet, <code>--allow 10.8.0.0/24</code> opens it to a VPN,
-                        <code>--proxy caddy|nginx</code> picks the reverse proxy.
-                    </span>
-                </p>
-            </template>
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon tertiary"><Icon name="apps" :size="20" /></span>
+                                <h3 class="tile-label">App domains</h3>
+                                <StatusDot
+                                    :tone="domains.ok ? 'ok' : 'idle'"
+                                    :label="domains.ok ? 'configured' : 'not configured'"
+                                />
+                            </div>
+                            <div class="tile-value">{{ domains.title }}</div>
+                            <div class="tile-sub muted small">{{ domains.detail }}</div>
+                        </article>
+
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon tertiary"><Icon name="security" :size="20" /></span>
+                                <h3 class="tile-label">Firewall</h3>
+                                <StatusDot
+                                    :tone="setup.environment.ufw ? 'ok' : 'idle'"
+                                    :label="setup.environment.ufw ? setup.environment.ufw : 'not installed'"
+                                />
+                            </div>
+                            <div class="tile-value">
+                                {{ setup.environment.ufw ? `ufw ${setup.environment.ufw}` : 'No firewall' }}
+                            </div>
+                            <div class="tile-sub muted small">
+                                nftables {{ setup.environment.nftables ? 'active' : 'not active' }}
+                            </div>
+                        </article>
+
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon"><Icon name="server" :size="20" /></span>
+                                <h3 class="tile-label">Reverse proxy</h3>
+                                <span v-if="activeProxy" class="chip">{{ activeProxy }}</span>
+                            </div>
+                            <div class="tool-list">
+                                <div
+                                    v-for="t in proxyTools"
+                                    :key="t.name"
+                                    class="tool"
+                                    :class="{ off: !t.tool.installed }"
+                                >
+                                    <StatusDot
+                                        :tone="!t.tool.installed ? 'idle' : t.tool.running ? 'ok' : 'warn'"
+                                        :label="
+                                            t.tool.installed
+                                                ? t.tool.running
+                                                    ? 'running'
+                                                    : 'stopped'
+                                                : 'not installed'
+                                        "
+                                    />
+                                    <span class="tool-name">{{ t.name }}</span>
+                                    <span class="tool-value muted small" :title="toolValue(t.tool)">{{
+                                        toolValue(t.tool)
+                                    }}</span>
+                                </div>
+                                <div v-if="setup.environment.traefik" class="tool">
+                                    <StatusDot tone="ok" label="running" />
+                                    <span class="tool-name">Traefik</span>
+                                    <span class="tool-value muted small">in Docker</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon primary"><Icon name="lock" :size="20" /></span>
+                                <h3 class="tile-label">Private networks</h3>
+                                <span class="chip">{{ networkUp ? `${networkUp} up` : 'none' }}</span>
+                            </div>
+                            <div class="tool-list">
+                                <div
+                                    v-for="n in networks"
+                                    :key="n.name"
+                                    class="tool"
+                                    :class="{ off: n.tone === 'idle' }"
+                                >
+                                    <StatusDot :tone="n.tone" :label="n.detail" />
+                                    <span class="tool-name">{{ n.name }}</span>
+                                    <span class="tool-value muted small" :title="n.detail">{{ n.detail }}</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="tile">
+                            <div class="tile-head">
+                                <span class="tile-icon"><Icon name="containers" :size="20" /></span>
+                                <h3 class="tile-label">Docker</h3>
+                                <StatusDot
+                                    :tone="setup.environment.docker ? 'ok' : 'idle'"
+                                    :label="setup.environment.docker ? 'running' : 'not reachable'"
+                                />
+                            </div>
+                            <div class="tile-value">
+                                {{ setup.environment.docker ? `v${setup.environment.docker}` : 'Not reachable' }}
+                            </div>
+                            <div class="tile-sub muted small">Runs the published apps</div>
+                        </article>
+                    </div>
+                    <p class="setup-note muted small">
+                        <Icon name="info" :size="16" />
+                        <span>
+                            Rerun the installer to change how the panel is reached: <code>--tailscale</code> keeps it on
+                            the tailnet, <code>--allow 10.8.0.0/24</code> opens it to a VPN,
+                            <code>--proxy caddy|nginx</code> picks the reverse proxy.
+                        </span>
+                    </p>
+                </template>
+            </LoadSwap>
         </CollapsibleCard>
 
         <CollapsibleCard
@@ -820,18 +840,14 @@ onMounted(async () => {
     border-radius: 20px;
     background: var(--sch);
 }
-.tile.skeleton {
-    min-height: 128px;
-    animation: tile-pulse 1.6s var(--ease) infinite;
+/* Two classes: beats the skeleton's own column layout */
+.setup-grid.sk-grid {
+    display: grid;
+    padding: 0;
 }
-@keyframes tile-pulse {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
+.setup-grid .sk-bar.tile-sk {
+    min-height: 128px;
+    border-radius: 20px;
 }
 .tile-head {
     display: flex;
