@@ -18,6 +18,7 @@ import {
 import { api, type AlertSettings, type AuditEntry, type Device, type ServerSetup, type Tool } from '@/lib/api';
 import ShapeLoader from '@beedywool/kit/components/ShapeLoader.vue';
 import StatusDot from '@/components/StatusDot.vue';
+import TokensCard from '@/components/TokensCard.vue';
 import { current as currentServer, removeServer } from '@/lib/servers';
 import { ago, dateTime } from '@/lib/vpsFormat';
 import { confirm } from '@/lib/panelConfirm';
@@ -664,6 +665,8 @@ onMounted(async () => {
                 </div>
             </div>
         </CollapsibleCard>
+
+        <TokensCard />
 
         <M3Dialog v-model="editOpen" title="Rename the device">
             <form class="edit-form" @submit.prevent="saveEdit">

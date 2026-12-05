@@ -185,6 +185,28 @@ export interface AlertSettings {
     errorAt?: number;
 }
 
+/** A personal API token (Settings > API tokens): read the status, restart one chosen app. */
+export interface ApiToken {
+    id: string;
+    name: string;
+    scopes: string[];
+    targetKind?: 'app' | 'container' | '';
+    target?: string;
+    hint: string;
+    createdAt: string;
+    lastUsedAt?: string | null;
+}
+export interface TokenScope {
+    id: string;
+    label: string;
+    hint: string;
+}
+export interface TokenInput {
+    name: string;
+    scopes: string[];
+    target?: { kind: 'app' | 'container'; id: string };
+}
+
 export interface Device {
     id: string;
     name: string;
@@ -652,6 +674,9 @@ export const api = {
         request<{ restarting: boolean }>('POST', '/api/backup/restore', { file, passphrase }),
 
     devices: () => request<{ devices: Device[]; current: string }>('GET', '/api/devices'),
+    tokens: () => request<{ tokens: ApiToken[]; scopes: TokenScope[] }>('GET', '/api/tokens'),
+    createToken: (t: TokenInput) => request<{ token: string; item: ApiToken }>('POST', '/api/tokens', t),
+    revokeToken: (id: string) => request<void>('DELETE', `/api/tokens/${encodeURIComponent(id)}`),
     revokeDevice: (id: string) => request<void>('DELETE', `/api/devices/${encodeURIComponent(id)}`),
     environment: () => request<ServerSetup>('GET', '/api/system/environment'),
     reboot: (confirm: string) => request<{ rebooting: boolean }>('POST', '/api/system/reboot', { confirm }),
