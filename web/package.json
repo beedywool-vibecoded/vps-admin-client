@@ -3,17 +3,18 @@
     "version": "0.2.5",
     "private": true,
     "type": "module",
+    "packageManager": "bun@1.4.5",
     "scripts": {
         "dev": "vite",
         "dev:panel": "vite --mode panel",
         "build": "vue-tsc --noEmit && vite build",
         "build:panel": "vue-tsc --noEmit && vite build --mode panel",
         "preview": "vite preview",
-        "test": "node --import @beedywool/kit/tools/node-test-hooks.mjs --test 'src/**/*.test.ts'",
+        "test": "bun test --parallel ./src",
         "icons": "sh node_modules/@beedywool/kit/tools/build-icons.sh"
     },
     "dependencies": {
-        "@beedywool/kit": "https://github.com/beedywool-vibecoded/kit/releases/download/v0.5.3/beedywool-kit-0.5.3.tgz",
+        "@beedywool/kit": "https://github.com/beedywool-vibecoded/kit/releases/download/v0.6.0/beedywool-kit-0.6.0.tgz",
         "@material/material-color-utilities": "^0.3.0",
         "uqr": "0.1.2",
         "vue": "^3.5.44",
@@ -25,7 +26,7 @@
         "@vitejs/plugin-vue": "^6.0.10",
         "@vue/tsconfig": "^0.8.1",
         "typescript": "~5.9",
-        "vite": "^7.3.7",
+        "vite": "^8.4.2",
         "vue-tsc": "^3.3.13"
     }
 }

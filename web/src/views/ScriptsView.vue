@@ -240,8 +240,7 @@ onBeforeUnmount(() => closeStream?.());
                             :label="r.finished == null ? 'running' : `exit ${r.exitCode ?? '?'}`"
                         />
                         <span class="grow ellipsis"
-                            ><strong>{{ titleOf(r.script) }}</strong
-                            >{{ r.args ? `\u00a0${r.args}` : '' }}</span
+                            ><strong>{{ titleOf(r.script) }}</strong>{{ r.args ? `\u00a0${r.args}` : '' }}</span
                         >
                         <span class="muted small">{{ r.device || 'assistant' }} · {{ ago(r.started) }}</span>
                     </button>

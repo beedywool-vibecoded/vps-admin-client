@@ -727,10 +727,7 @@ onMounted(async () => {
                     }}</span>
                     <div class="grow">
                         <div>
-                            {{ describe(e)
-                            }}<template v-if="e.target">
-                                · <code>{{ e.target }}</code></template
-                            >
+                            {{ describe(e) }}<template v-if="e.target"> · <code>{{ e.target }}</code></template>
                         </div>
                         <div class="muted small">
                             {{ dateTime(e.at) }} · {{ e.device || 'system' }}{{ e.ip ? ` · ${e.ip}` : ''

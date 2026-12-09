@@ -16,9 +16,7 @@ defineProps<{ label?: string; disabled?: boolean }>();
         <span class="box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
         </span>
-        <span v-if="label || $slots.default" class="txt"
-            ><slot>{{ label }}</slot></span
-        >
+        <span v-if="label || $slots.default" class="txt"><slot>{{ label }}</slot></span>
     </button>
 </template>
 

@@ -386,9 +386,7 @@ onBeforeUnmount(() => {
                     >{{ BUILD_LABEL[app.live?.build || app.latest?.build || app.build]
                     }}<template v-if="app.live?.hostPort"> · 127.0.0.1:{{ app.live.hostPort }}</template></span
                 >
-                <span v-if="app.dir"
-                    ><Icon name="folder" :size="14" /> <code class="plain">{{ app.dir }}</code></span
-                >
+                <span v-if="app.dir"><Icon name="folder" :size="14" /> <code class="plain">{{ app.dir }}</code></span>
             </div>
             <div class="head-acts">
                 <button class="btn btn-filled st" type="button" :disabled="busy || running" @click="redeploy">
@@ -491,9 +489,7 @@ onBeforeUnmount(() => {
 
                 <section class="card logcard">
                     <div class="card-head">
-                        <h2>
-                            Build log<template v-if="selectedDep"> · {{ selectedDep.sha.slice(0, 7) }}</template>
-                        </h2>
+                        <h2>Build log<template v-if="selectedDep"> · {{ selectedDep.sha.slice(0, 7) }}</template></h2>
                         <span v-if="selectedDep" class="muted small"
                             >{{ selectedDep.trigger }} · {{ dateTime(selectedDep.createdAt) }}</span
                         >

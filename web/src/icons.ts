@@ -1,5 +1,5 @@
 // VPS Admin's own icon names (the panel's), on top of the kit's (lib/icons.ts in the kit). Each is
-// a ligature of the self-hosted Material Symbols subset: after adding one, run `npm run icons`.
+// a ligature of the self-hosted Material Symbols subset: after adding one, run `bun run icons`.
 // Group icons chosen in Containers are saved on the server by these names: never rename one.
 import type { IconMap } from '@beedywool/kit';
 

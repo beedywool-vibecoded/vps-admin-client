@@ -6,8 +6,8 @@ embeds, built from the same pages and components:
 
 | Build  | Command                             | Output           | What it is                                                                                                                                |
 | ------ | ----------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| client | `npm run build` (`npm run dev`)     | `web/dist`       | A static PWA for several paired servers, each with its own device token, behind the app lock; served by Caddy (`Caddyfile`, `Dockerfile`) |
-| panel  | `npm run build:panel` (`dev:panel`) | `web/dist-panel` | The panel the Go agent embeds: one server (its own origin), cookie session + CSRF header, sign-in with a pairing code then a passkey      |
+| client | `bun run build` (`bun run dev`)     | `web/dist`       | A static PWA for several paired servers, each with its own device token, behind the app lock; served by Caddy (`Caddyfile`, `Dockerfile`) |
+| panel  | `bun run build:panel` (`dev:panel`) | `web/dist-panel` | The panel the Go agent embeds: one server (its own origin), cookie session + CSRF header, sign-in with a pairing code then a passkey      |
 
 The client has **no backend**: the servers, their tokens and the settings live on the phone
 (localStorage). The panel's backend is the agent itself.
@@ -54,7 +54,7 @@ tarball in `web/` and the root. **Read the kit's
 | `web/src/app.ts`                                                       | Name, wordmark, id (`vpsadmin`), the three-line mark (`MARK`), sections (`NAV`), `THEME` (code roles) |
 | `web/src/main.ts`                                                      | `app.use(kit, { app, mark, icons, router, theme, lock: !PANEL })`, the 401 handler, tab titles        |
 | `web/src/App.vue`                                                      | Lock screen (forgot PIN erases the servers), a bare page (pairing, sign-in), the kit's `AppShell`     |
-| `web/src/icons.ts`                                                     | The panel's icon names (group icons are saved on servers by name); `npm run icons` builds the font    |
+| `web/src/icons.ts`                                                     | The panel's icon names (group icons are saved on servers by name); `bun run icons` builds the font    |
 | `web/src/lib/api.ts`, `servers.ts`, `stream.ts`, `connection.ts`       | The app's own protocol (below), bearer or cookie per build: not the kit's `api`                       |
 | `web/src/lib/live.ts`                                                  | The current server's live connection (system info, appearance, metrics stream)                        |
 | `web/src/lib/vpsFormat.ts`                                             | The panel's formats (KiB sizes, rates, uptimes, ISO `ago`); the kit's `lib/format` has the rest       |
@@ -106,7 +106,7 @@ tarball. An app-only piece stays in the app's own files, under a name that doesn
 - Show a tooltip on a touch screen: `v-tip` appears on mouse hover and keyboard focus only, never
   after a tap (the kit's `lib/tooltip`); don't add another way to show it.
 - Draw an icon in code or use an emoji: add the name to `web/src/icons.ts` and run
-  `cd web && npm run icons`.
+  `cd web && bun run icons`.
 - Show offline as a pill or a banner: the red `cloud_off` icon in the top bar; a page showing a
   saved copy says so in one red note.
 - Load anything from a CDN or a third party (fonts and icons are self-hosted).
@@ -117,7 +117,7 @@ tarball. An app-only piece stays in the app's own files, under a name that doesn
 
 - Mobile first: check 360 px wide, the phone bottom bar (≤ 760 px), the rail, and one column
   under 900 px. The widget bar shows from 1500 px.
-- Build both modes before a commit (`npm run build && npm run build:panel`).
+- Build both modes before a commit (`bun run build && bun run build:panel`).
 - Data worth reading offline: add its GET path to the `saved` pattern in `web/public/sw.js` (copies
   are kept per server) and show `savedAt(path)` on its page.
 - Text: sentence case, short, plain, second person, no "please", no "!", messages end with a
@@ -126,18 +126,19 @@ tarball. An app-only piece stays in the app's own files, under a name that doesn
 
 ## Code style
 
-The kit's: Prettier (`@beedywool/kit/prettier`: 4 spaces, single quotes, semicolons, 120 columns)
-formats, ESLint (`@beedywool/kit/eslint`) checks; `.prettierignore` is the client's own. No `any`.
-Before a commit: `npm run format:check && npm run lint` at the root, both clean.
+The kit's: oxfmt (`oxfmt.config.ts` exports `@beedywool/kit/oxfmt`: 4 spaces, single quotes,
+semicolons, 120 columns) formats, oxlint (`.oxlintrc.json` extends `@beedywool/kit/config/oxlint.json`)
+checks; the client adds `dist-panel/` to oxfmt's `ignorePatterns`. No `any`.
+Before a commit: `bun run format:check && bun run lint` at the root, both clean.
 
 ## Commands
 
 ```sh
-npm install && npm run format && npm run lint       # at the root: format, then lint everything
-cd web && npm install && npm run dev      # the client, Vite on :5173
-cd web && npm run dev:panel               # the panel, /api proxied to an agent on :7171 (VPS_ADMIN_AGENT)
-cd web && npm run build && npm run build:panel && npm test   # both builds, then node:test
-cd web && npm run icons                   # the icon font after a new name in src/icons.ts
+bun install && bun run format && bun run lint       # at the root: format, then lint everything
+cd web && bun install && bun run dev      # the client, Vite on :5173
+cd web && bun run dev:panel               # the panel, /api proxied to an agent on :7171 (VPS_ADMIN_AGENT)
+cd web && bun run build && bun run build:panel && bun run test   # both builds, then node:test
+cd web && bun run icons                   # the icon font after a new name in src/icons.ts
 docker compose up -d --build              # Caddy on BIND:PORT (.env)
 ```
 

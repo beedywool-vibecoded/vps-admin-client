@@ -1,5 +1,5 @@
 /* The client's own CSS, after the kit's (@beedywool/kit/styles.css, imported first in main.ts): the
-   icon font, whose subset is this app's (npm run icons), and the few rules the panel's pages add.
+   icon font, whose subset is this app's (bun run icons), and the few rules the panel's pages add.
    In src/assets, Vite hashes the font's name: the service worker never keeps an old subset without
    the icons added since. */
 @font-face {

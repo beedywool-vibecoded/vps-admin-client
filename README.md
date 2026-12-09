@@ -40,8 +40,8 @@
 > services, proxy, conteneurs, sécurité, mises à jour, sauvegardes et réglages. **Il n'y a pas de backend** : les
 > serveurs et leurs jetons restent sur le téléphone.
 >
-> C'est aussi **le panel web de VPS Admin** : une seule app, deux builds à partir des mêmes pages. `npm run build`
-> donne ce client multi-serveurs, `npm run build:panel` le panel que chaque agent embarque (un seul serveur, sa
+> C'est aussi **le panel web de VPS Admin** : une seule app, deux builds à partir des mêmes pages. `bun run build`
+> donne ce client multi-serveurs, `bun run build:panel` le panel que chaque agent embarque (un seul serveur, sa
 > propre origine, session par cookie et passkey). VPS Admin construit le panel depuis une version épinglée de ce repo.
 
 <br>
@@ -192,10 +192,10 @@ sur l'écran d'accueil depuis le navigateur.
 <img src=".github/assets/section-dev-dark.svg#gh-dark-mode-only" alt="06 | Développement" width="100%">
 
 ```sh
-cd web && npm install && npm run dev      # le client, Vite sur :5173
-cd web && npm run build && npm test       # types, build du client (dist/), tests
-cd web && npm run build:panel             # le panel de l'agent (dist-panel/)
-cd web && npm run dev:panel               # le panel, /api envoyé à un agent local sur :7171
+cd web && bun install && bun run dev      # le client, Vite sur :5173
+cd web && bun run build && bun run test       # types, build du client (dist/), tests
+cd web && bun run build:panel             # le panel de l'agent (dist-panel/)
+cd web && bun run dev:panel               # le panel, /api envoyé à un agent local sur :7171
 ```
 
 Pour tester contre un vrai serveur, lance l'agent VPS Admin en local, puis `vps-admin pair -config dev.json`
@@ -208,8 +208,8 @@ et appaire `http://localhost:7171`.
 
 | Build  | Commande              | Serveurs                         | Connexion                                        |
 | ------ | --------------------- | -------------------------------- | ------------------------------------------------ |
-| Client | `npm run build`       | plusieurs, appairés, sélecteur   | jeton d'appareil (Bearer), verrouillage de l'app |
-| Panel  | `npm run build:panel` | un seul : celui qui sert la page | cookie de session + en-tête anti-CSRF, passkey   |
+| Client | `bun run build`       | plusieurs, appairés, sélecteur   | jeton d'appareil (Bearer), verrouillage de l'app |
+| Panel  | `bun run build:panel` | un seul : celui qui sert la page | cookie de session + en-tête anti-CSRF, passkey   |
 
 Les pages sont les mêmes. Ce qui diffère tient dans `web/src/lib/mode.ts` (le mode), `lib/connection.ts`
 (ce que porte chaque requête), `lib/servers.ts` (un seul serveur dans le panel), `lib/panelAuth.ts` et
@@ -227,7 +227,7 @@ dans VPS Admin `tools/build-panel.sh --pin vX.Y.Z` (il épingle le tag et son co
 
 <br>
 
-- `cd web && npm run icons` après avoir ajouté un nom dans `web/src/icons.ts`.
+- `cd web && bun run icons` après avoir ajouté un nom dans `web/src/icons.ts`.
 - `node tools/build-app-icons.mjs` pour le favicon et les icônes PWA.
 - `python3 tools/readme-assets.py <dossier de captures>` reconstruit les visuels de ce README.
 - L'interface commune (cadre, composants, styles, service worker) vient du kit [`@beedywool/kit`](https://github.com/beedywool-vibecoded/kit) ; ses règles de design sont dans son [docs/design.md](https://github.com/beedywool-vibecoded/kit/blob/main/docs/design.md), le partage du thème dans [docs/theme-sharing.md](docs/theme-sharing.md).
