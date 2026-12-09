@@ -1,6 +1,6 @@
 // The client's part of the kit's jump scan and alignment check (node_modules/@beedywool/kit/tools): the
 // pages to play and the toolbars to measure. Run against the built client (cd web && bun run build &&
-// bunx vite preview --port 8080, or the Caddy container):
+// bunx --bun vite preview --port 8080, or the Caddy container):
 //   bun run jumpscan -- http://localhost:8080 [--only overview,settings-servers]
 //   bun run aligncheck -- http://localhost:8080
 // No real VPS Admin server is ever reached: one fake server (https://demo.invalid, a fake token) is
